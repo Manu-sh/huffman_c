@@ -28,8 +28,8 @@ void huffman_tree_free(huffman_tree_t *self) {
         return;
     }
 
-    while (LIKELY(!vector_huffman_node_isEmpty(self->gc)))
-        huffman_node_free( vector_huffman_node_popBack(self->gc) );
+    while (LIKELY(!vector_huffman_node_is_empty(self->gc)))
+        huffman_node_free( vector_huffman_node_pop_back(self->gc) );
 
     vector_huffman_node_free(self->gc);
 
@@ -67,7 +67,7 @@ huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
 
     for (uint_fast16_t symbol = 0; symbol < 256; symbol++) {
         if (histogram->frequency[symbol] == 0) continue;
-        vector_huffman_node_pushBack(self->gc, huffman_node_new_leaf(symbol, histogram->frequency[symbol]));
+        vector_huffman_node_push_back(self->gc, huffman_node_new_leaf(symbol, histogram->frequency[symbol]));
     }
 
     pqueue_huffman_node *pq = pqueue_huffman_node_new(lt);
@@ -79,14 +79,14 @@ huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
     while (LIKELY(pqueue_huffman_node_length(pq) > 1)) {
 
         huffman_node_t *x = pqueue_huffman_node_remove(pq);
-        if (UNLIKELY(pqueue_huffman_node_isEmpty(pq)))
+        if (UNLIKELY(pqueue_huffman_node_is_empty(pq)))
             break;
 
         huffman_node_t *y = pqueue_huffman_node_remove(pq);
         huffman_node_t *z = huffman_node_new_subtree(x, y);
         assert(z);
 
-        vector_huffman_node_pushBack(self->gc, z);
+        vector_huffman_node_push_back(self->gc, z);
         pqueue_huffman_node_add(pq, z);
     }
 
