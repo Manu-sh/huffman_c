@@ -17,4 +17,4 @@
 #undef TYPEID
 
 
-typedef pqueue_huffman_node pqueue_huffman_node;
+//typedef pqueue_huffman_node pqueue_huffman_node;

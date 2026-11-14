@@ -1,9 +1,10 @@
 #pragma once
 #include <assert.h>
 #include <histogram.h>
-#include <pqueue_huffman_node.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include <pqueue_huffman_node.h>
 #include <vector_huffman_node.h>
 
 #include <huffman_node.h>
