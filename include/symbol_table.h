@@ -81,7 +81,8 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
         return symbol_table;
     }
 
-    // std::forward_list<pair<const HuffmanNode *, HuffmanCode>> open; // a stack
+
+    // TODO: questa roba è il male
     lifo_pair *open = lifo_pair_new(); // a stack
 
     for (lifo_pair_push(open, (pair_t){root, vector_bit_new()}); !lifo_pair_is_empty(open);) {
