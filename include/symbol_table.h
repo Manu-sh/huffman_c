@@ -1,13 +1,12 @@
 #pragma once
-
-#include "huffman_tree.h"
 #include <assert.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <utils.h>
 
 #include <vector_bit/vector_bit.h>
-
-
+#include "huffman_node.h"
+#include "huffman_tree.h"
 
 #define MAX_SYMBOLS 256 // a byte can store 256 different symbols
 
@@ -28,7 +27,7 @@ symbol_table_t * symbol_table_new() {
     for (int_fast16_t i = 0; i < MAX_SYMBOLS; ++i) {
         self->huffman_code[i] = vector_bit_new();
 
-        if (UNLIKE(!self->huffman_code[i])) {
+        if (UNLIKELY(!self->huffman_code[i])) {
             while (--i >= 0) vector_bit_free(self->huffman_code[i]);
             free(self);
             return NULL;
@@ -50,16 +49,65 @@ void symbol_table_free(symbol_table_t *self) {
 }
 
 
-
-
 // TODO: retval vector<huffman_code[256]>
+typedef struct {
+    huffman_node_t *node;
+    vector_bit *path;
+} pair_t;
 
-void symbol_table_from_huffman_tree(huffman_tree_t *tree) {
 
-    const huffman_node_t *root = tree->root;
+#undef TYPENAME
+#undef TYPEID
 
+#define TYPEID pair
+#define TYPENAME pair_t
+
+#include <details/generics/gslinked_list/glifo.h>
+#include <details/generics/gslinked_list/glifo.h>
+
+#undef TYPENAME
+#undef TYPEID
+
+symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
+
+
+    huffman_node_t *root = tree->root;
+
+    symbol_table_t *symbol_table = symbol_table_new();
+    vector_bit **huffman_code = symbol_table->huffman_code;
+
+    if (huffman_node_is_leaf(root)) {
+        vector_bit_push(huffman_code[root->symbol], CHILD_LEFT);
+        return symbol_table;
+    }
 
     // std::forward_list<pair<const HuffmanNode *, HuffmanCode>> open; // a stack
+    lifo_pair *open = lifo_pair_new(); // a stack
 
+    for (lifo_pair_push(open, (pair_t){root, vector_bit_new()}); !lifo_pair_is_empty(open);) {
+
+        pair_t pair_node_path = lifo_pair_pop(open); // path is a list of edges in binary (left=0, right=1)
+        huffman_node_t *node = pair_node_path.node;
+        vector_bit     *path = pair_node_path.path;
+
+        if (huffman_node_is_leaf(node)) {
+            huffman_code[node->symbol] = path;
+            continue;
+        }
+
+        if (node->child[CHILD_RIGHT]) {
+            lifo_pair_push(open, (pair_t){node->child[CHILD_RIGHT], path}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
+            vector_bit_push( lifo_pair_top(open).path, CHILD_RIGHT);
+        }
+
+
+        if (node->child[CHILD_LEFT]) {
+            lifo_pair_push(open, (pair_t){node->child[CHILD_LEFT], path}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
+            vector_bit_push( lifo_pair_top(open).path, CHILD_LEFT);
+        }
+
+    }
+
+    return symbol_table;
 
 }

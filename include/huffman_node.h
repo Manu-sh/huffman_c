@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 enum {
     CHILD_LEFT, CHILD_RIGHT, CHILD_LEN
@@ -50,6 +51,9 @@ FORCED(inline) huffman_node_t * huffman_node_new_subtree(huffman_node_t *left, h
 }
 
 
+bool huffman_node_is_leaf(const huffman_node_t *self) {
+    return self->child[CHILD_LEFT] == self->child[CHILD_RIGHT]; // nullptr == nullptr
+}
 
 void huffman_node_free(huffman_node_t *self) {
     free(self);

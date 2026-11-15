@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <huffman_tree.h>
+#include <symbol_table.h>
 
 int main() {
 

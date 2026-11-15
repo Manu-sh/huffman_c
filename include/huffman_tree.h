@@ -17,7 +17,7 @@ bool lt(huffman_node_t *a, huffman_node_t *b) {
 
 typedef struct {
     vector_huffman_node *gc; // store huffman node somewhere in heap
-    const huffman_node_t *root;
+    huffman_node_t *root;
     uint32_t height;
 } huffman_tree_t;
 
