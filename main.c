@@ -19,10 +19,8 @@ int main() {
 
 
     huffman_tree_t *tree = huffman_tree_new(hst);
+
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
-
-
-
 
     for (const char *p = s; *p; ++p) {
         printf("%c -> ", *p);
@@ -35,6 +33,7 @@ int main() {
 
 
     symbol_table_free(symbol_table);
+
     huffman_tree_free(tree);
     frequency_free(hst);
 
