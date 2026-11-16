@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <utils.h>
 
+#include <gc.h>
 #include <vector_bit/vector_bit.h>
 #include "huffman_node.h"
 #include "huffman_tree.h"
@@ -63,12 +64,11 @@ typedef struct {
 #define TYPENAME pair_t
 
 #include <details/generics/gslinked_list/glifo.h>
-#include <details/generics/gslinked_list/glifo.h>
+#include <details/generics/gslinked_list/glifo.c>
 
 #undef TYPENAME
 #undef TYPEID
 
-#include <vector/vector_void_ptr.h>
 
 symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
 
@@ -87,11 +87,10 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
     // TODO: questa roba è il male
     lifo_pair *open = lifo_pair_new(); // a stack
 
-    vector_void_ptr *gc = vector_void_ptr_new();
+    //gc_add(vector_bit_new(), gc_cast(vector_bit_free));
+    #define GC(_P_)(gc_add(_P_, gc_cast(vector_bit_free)))
 
-    vector_void_ptr_push_back(gc, vector_bit_new());
-
-    for (lifo_pair_push(open, (pair_t){root, vector_void_ptr_back(gc)}); !lifo_pair_is_empty(open);) {
+    for (lifo_pair_push(open, (pair_t){root, GC(vector_bit_new())}); !lifo_pair_is_empty(open);) {
 
         pair_t pair_node_path = lifo_pair_pop(open); // path is a list of edges in binary (left=0, right=1)
         huffman_node_t *node = pair_node_path.node;
@@ -103,18 +102,14 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
         }
 
         if (node->child[CHILD_RIGHT]) {
-            vector_bit *path_cpy = vector_bit_dup(path);
-            vector_void_ptr_push_back(gc, path_cpy);
-
+            vector_bit *path_cpy = GC(vector_bit_dup(path));
             lifo_pair_push(open, (pair_t){node->child[CHILD_RIGHT], path_cpy}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
             vector_bit_push(path_cpy, CHILD_RIGHT);
         }
 
 
         if (node->child[CHILD_LEFT]) {
-            vector_bit *path_cpy = vector_bit_dup(path);
-            vector_void_ptr_push_back(gc, path_cpy);
-
+            vector_bit *path_cpy = GC(vector_bit_dup(path));
             lifo_pair_push(open, (pair_t){node->child[CHILD_LEFT], path_cpy}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
             vector_bit_push(path_cpy, CHILD_LEFT);
         }
