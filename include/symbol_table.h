@@ -87,7 +87,6 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
     // TODO: questa roba è il male
     lifo_pair *open = lifo_pair_new(); // a stack
 
-    //gc_add(vector_bit_new(), gc_cast(vector_bit_free));
     #define GC(_P_)(gc_add(_P_, gc_cast(vector_bit_free)))
 
     for (lifo_pair_push(open, (pair_t){root, GC(vector_bit_new())}); !lifo_pair_is_empty(open);) {
@@ -115,6 +114,8 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
         }
 
     }
+
+    lifo_pair_free(open);
 
     return symbol_table;
 

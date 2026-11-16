@@ -32,6 +32,8 @@ int main() {
         puts("");
     }
 
+    printf("totali: %d\n", vector_gc_entries_length(garbage_collector.entries));
+
 
     symbol_table_free(symbol_table);
     huffman_tree_free(tree);
