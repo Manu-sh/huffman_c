@@ -22,14 +22,13 @@ int main() {
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
 
 
-    for (const char *p = s; *p; ++p) {
 
+
+    for (const char *p = s; *p; ++p) {
         printf("%c -> ", *p);
         const vector_bit *tmp = symbol_table->huffman_code[*p];
-        for (int i = 0; i < vector_bit_length(tmp); ++i)
-            printf("%c", vector_bit_access(tmp, i) ? '1' : '0');
-
-        puts("");
+        char str_buffer[257];
+        printf("%s\n", vector_bit_to_cstr(tmp, str_buffer, sizeof str_buffer));
     }
 
     printf("totali: %d\n", vector_gc_entries_length(garbage_collector.entries));
