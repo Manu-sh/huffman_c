@@ -38,6 +38,6 @@ target_compile_options(${PROJECT_NAME}
         -Wall -Wextra -Wno-unused-function -pedantic -pipe
         -ftrapv -fstack-protector-all -fstack-protector-strong
         -fno-strict-aliasing
-        -g
+        -g3
         #-DNDebug
 )
