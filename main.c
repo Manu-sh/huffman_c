@@ -9,8 +9,8 @@
 
 vector_bit * encode(const char *s) {
 
-    histogram_t *hst = frequency_new();
-    frequency_calc(hst, (uint8_t *)s, strlen(s));
+    histogram_t *hst = histogram_new();
+    histogram_calc(hst, (uint8_t *)s, strlen(s));
 
     huffman_tree_t *tree = huffman_tree_new(hst);
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
@@ -30,16 +30,13 @@ vector_bit * encode(const char *s) {
 
     symbol_table_free(symbol_table); // TODO: rimuovere o cambiare il GC
     huffman_tree_free(tree);
-    frequency_free(hst);
+    histogram_free(hst);
 
     return ret;
 }
 
 
 int main() {
-
-    gc_init();
-
 
     const char *s = "hello world";
     vector_bit *v = encode(s);
@@ -48,8 +45,8 @@ int main() {
     vector_bit_to_cstr(v, dst, vector_bit_length(v) + 1);
 
     printf("%s\n", dst);
-
     vector_bit_free(v);
-    gc_deinit();
+    free(dst);
+
     return 0;
 }

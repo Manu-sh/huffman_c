@@ -1,6 +1,7 @@
 #pragma once
 #include <assert.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <utils.h>
 
@@ -16,9 +17,9 @@
 
 // vector<bits>[256] -> map[sym] = huffman_code
 typedef struct {
+    gc_t *to_free;
     vector_bit *huffman_code[MAX_SYMBOLS];
 } symbol_table_t;
-
 
 
 symbol_table_t * symbol_table_new() {
@@ -28,11 +29,17 @@ symbol_table_t * symbol_table_new() {
     if (UNLIKELY(!self))
         return NULL;
 
+    if (!(self->to_free = gc_new())) {
+        free(self);
+        return NULL;
+    }
+
     for (int_fast16_t i = 0; i < MAX_SYMBOLS; ++i) {
         self->huffman_code[i] = vector_bit_new();
 
         if (UNLIKELY(!self->huffman_code[i])) {
             while (--i >= 0) vector_bit_free(self->huffman_code[i]);
+            gc_free(self->to_free);
             free(self);
             return NULL;
         }
@@ -45,10 +52,12 @@ symbol_table_t * symbol_table_new() {
 void symbol_table_free(symbol_table_t *self) {
 
     for (int_fast16_t i = 0; i < MAX_SYMBOLS; ++i) {
+        printf("vector_bit_free(%p)\n", self->huffman_code[i]);
         vector_bit_free(self->huffman_code[i]);
         self->huffman_code[i] = NULL;
     }
 
+    gc_free(self->to_free);
     free(self);
 }
 
@@ -78,19 +87,19 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
 
     huffman_node_t *root = tree->root;
 
-    symbol_table_t *symbol_table = symbol_table_new();
-    vector_bit **huffman_code = symbol_table->huffman_code;
+    symbol_table_t *self = symbol_table_new();
+    vector_bit **huffman_code = self->huffman_code;
 
     if (huffman_node_is_leaf(root)) {
         vector_bit_push(huffman_code[root->symbol], CHILD_LEFT);
-        return symbol_table;
+        return self;
     }
 
 
     // TODO: questa roba è il male
     lifo_pair *open = lifo_pair_new(); // a stack
 
-    #define GC(_P_)(gc_add(_P_, gc_cast(vector_bit_free)))
+    #define GC(_P_)(gc_add(self->to_free, _P_, gc_cast(vector_bit_free)))
 
     for (lifo_pair_push(open, (pair_t){root, GC(vector_bit_new())}); !lifo_pair_is_empty(open);) {
 
@@ -120,6 +129,5 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
 
     lifo_pair_free(open);
 
-    return symbol_table;
-
+    return self;
 }
