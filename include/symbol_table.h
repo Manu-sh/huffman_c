@@ -52,7 +52,7 @@ symbol_table_t * symbol_table_new() {
 void symbol_table_free(symbol_table_t *self) {
 
     for (int_fast16_t i = 0; i < MAX_SYMBOLS; ++i) {
-        printf("vector_bit_free(%p)\n", self->huffman_code[i]);
+        printf("vector_bit_free(%p)\n", (void *)self->huffman_code[i]);
         vector_bit_free(self->huffman_code[i]);
         self->huffman_code[i] = NULL;
     }
@@ -125,6 +125,8 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
         }
 
     }
+
+    #undef GC
 
     lifo_pair_free(open);
 
