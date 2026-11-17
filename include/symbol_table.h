@@ -1,19 +1,19 @@
 #pragma once
 #include <assert.h>
-#include <stdint.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <utils.h>
 
 #include <gc.h>
 
 #define MAX_SYMBOLS 256 // a byte can store 256 different symbols
-
 #define VECTOR_BIT_DEFAULT_BIT_CAPACITY MAX_SYMBOLS
 #include <vector_bit/vector_bit.h>
 
 #include "huffman_node.h"
 #include "huffman_tree.h"
+#include "dfs_open_nodes_stack.h"
 
 // vector<bits>[256] -> map[sym] = huffman_code
 typedef struct {
@@ -22,7 +22,12 @@ typedef struct {
 } symbol_table_t;
 
 
-symbol_table_t * symbol_table_new() {
+// helper macro used easier garbage collection: GC(vector_bit_new())
+#define GC(_P_)(gc_add(self->to_free, _P_, gc_cast(vector_bit_free)))
+
+
+// a private function that should not be called directly
+static symbol_table_t * _symbol_table_new() {
 
     symbol_table_t *self = malloc(sizeof(symbol_table_t));
 
@@ -62,31 +67,12 @@ void symbol_table_free(symbol_table_t *self) {
 }
 
 
-// TODO: retval vector<huffman_code[256]>
-typedef struct {
-    huffman_node_t *node;
-    vector_bit *path;
-} pair_t;
+symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
 
 
-#undef TYPENAME
-#undef TYPEID
+    const huffman_node_t *root = tree->root;
 
-#define TYPEID pair
-#define TYPENAME pair_t
-
-#include <details/generics/gslinked_list/glifo.h>
-
-#undef TYPENAME
-#undef TYPEID
-
-
-symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
-
-
-    huffman_node_t *root = tree->root;
-
-    symbol_table_t *self = symbol_table_new();
+    symbol_table_t *self = _symbol_table_new();
     vector_bit **huffman_code = self->huffman_code;
 
     if (huffman_node_is_leaf(root)) {
@@ -95,15 +81,12 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
     }
 
 
-    // TODO: questa roba è il male
     lifo_pair *open = lifo_pair_new(); // a stack
-
-    #define GC(_P_)(gc_add(self->to_free, _P_, gc_cast(vector_bit_free)))
 
     for (lifo_pair_push(open, (pair_t){root, GC(vector_bit_new())}); !lifo_pair_is_empty(open);) {
 
         pair_t pair_node_path = lifo_pair_pop(open); // path is a list of edges in binary (left=0, right=1)
-        huffman_node_t *node = pair_node_path.node;
+        const huffman_node_t *node = pair_node_path.node;
         vector_bit     *path = pair_node_path.path;
 
         if (huffman_node_is_leaf(node)) {
@@ -126,9 +109,9 @@ symbol_table_t * symbol_table_from_huffman_tree(huffman_tree_t *tree) {
 
     }
 
-    #undef GC
-
     lifo_pair_free(open);
-
     return self;
 }
+
+
+#undef GC

@@ -1,0 +1,20 @@
+#pragma once
+
+#include <vector_bit/vector_bit.h>
+#include "huffman_node.h"
+
+typedef struct {
+    const huffman_node_t *node;
+    vector_bit *path;
+} pair_t;
+
+
+// lifo< pair_t<huffman_node_t, path_t> > stack
+
+#undef TYPENAME
+#undef TYPEID
+#define TYPEID pair
+#define TYPENAME pair_t
+#include <details/generics/gslinked_list/glifo.h>
+#undef TYPENAME
+#undef TYPEID

@@ -18,7 +18,7 @@ vector_bit * encode(const char *s) {
     vector_bit *ret = vector_bit_new();
     vector_bit_resize(ret, strlen(s)*8);
 
-    for (const char *p = s; *p; ++p) {
+    for (const uint8_t *p = (uint8_t *)s; *p; ++p) {
         //printf("%c -> ", *p);
         const vector_bit *tmp = symbol_table->huffman_code[*p];
         //char str_buffer[257];
