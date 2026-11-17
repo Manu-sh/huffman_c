@@ -5,11 +5,14 @@
 #include <utils.h>
 
 #include <gc.h>
-#include <vector_bit/vector_bit.h>
-#include "huffman_node.h"
-#include "huffman_tree.h"
 
 #define MAX_SYMBOLS 256 // a byte can store 256 different symbols
+
+#define VECTOR_BIT_DEFAULT_BIT_CAPACITY MAX_SYMBOLS
+#include <vector_bit/vector_bit.h>
+
+#include "huffman_node.h"
+#include "huffman_tree.h"
 
 // vector<bits>[256] -> map[sym] = huffman_code
 typedef struct {
