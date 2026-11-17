@@ -11,7 +11,6 @@
 #define CLASSNAME pqueue
 
 #include <details/generics/gbinary_heap/gbinary_heap.h>
-#include <details/generics/gbinary_heap/gbinary_heap.c>
 
 #undef TYPENAME
 #undef TYPEID

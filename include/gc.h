@@ -16,7 +16,6 @@ typedef struct {
 #define TYPENAME gc_entry_t
 
 #include <details/generics/gvector/gvector.h>
-#include <details/generics/gvector/gvector.c>
 
 #undef TYPENAME
 #undef TYPEID

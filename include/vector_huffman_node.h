@@ -9,7 +9,6 @@
 #define TYPENAME huffman_node_t *
 
 #include <details/generics/gvector/gvector.h>
-#include <details/generics/gvector/gvector.c>
 
 #undef TYPENAME
 #undef TYPEID
