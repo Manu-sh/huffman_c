@@ -48,6 +48,19 @@ uint64_t huffman_tree_path2symbol(huffman_tree_t *self, const vector_bit *path,
 }
 
 
+
+huffman_tree_t * _huffman_tree_new() {
+
+    huffman_tree_t *self = calloc(1, sizeof(huffman_tree_t));
+
+    if (!(self->gc = vector_huffman_node_new())) {
+        free(self);
+        return NULL;
+    }
+
+    return self;
+}
+
 void huffman_tree_free(huffman_tree_t *self) {
 
     if (!(self->gc)) {
@@ -67,13 +80,8 @@ void huffman_tree_free(huffman_tree_t *self) {
 
 huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
 
-
-    huffman_tree_t *self = calloc(1, sizeof(huffman_tree_t));
-
-    if (!(self->gc = vector_huffman_node_new())) {
-        free(self);
-        return NULL;
-    }
+    huffman_tree_t *self = _huffman_tree_new();
+    if (!self) return NULL;
 
     /*
     huffman(c)

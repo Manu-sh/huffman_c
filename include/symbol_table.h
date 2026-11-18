@@ -126,13 +126,8 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
 
 huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
 
-
-    huffman_tree_t *tree = calloc(1, sizeof(huffman_tree_t));
-
-    if (!(tree->gc = vector_huffman_node_new())) {
-        free(tree);
-        return NULL;
-    }
+    huffman_tree_t *tree = _huffman_tree_new();
+    if (!tree) return NULL;
 
     vector_huffman_node_push_back(
         tree->gc,
