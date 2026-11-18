@@ -1,11 +1,12 @@
 #pragma once
 
+#include <huffman_code/huffman_code.h>
 #include <vector_bit/vector_bit.h>
 #include <huffman_tree/huffman_node.h>
 
 typedef struct {
     const huffman_node_t *node;
-    vector_bit *path;
+    huffman_path_t *path;
 } pair_t;
 
 
