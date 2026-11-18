@@ -119,10 +119,9 @@ huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
     huffman_tree_t *tree = _huffman_tree_new();
     if (!tree) return NULL;
 
-    vector_huffman_node_push_back(
-        tree->gc,
-        tree->root = huffman_node_new_leaf('\0', 0)
-    );
+    tree->root = huffman_node_new_leaf('\0', 0);
+
+    vector_huffman_node_push_back(tree->gc, tree->root); // GC
 
     for (uint_fast16_t symbol = 0; symbol < VLEN(self->huffman_code); ++symbol) {
 
@@ -130,8 +129,7 @@ huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
         if (huffman_path_is_invalid(path))
             continue;
 
-        // TODO: FUZZY TEST
-        // mkpath
+        // mkpath() TODO: FUZZY TEST
         huffman_node_t *cur_node = tree->root;
         for (uint16_t i = 0; i < huffman_path_length(path); ++i) {
             const bool direction = huffman_path_access(path, i); // CHILD_LEFT=0, CHILD_RIGHT=1
@@ -142,13 +140,15 @@ huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
             }
 
             cur_node = cur_node->child[direction] = huffman_node_new_leaf('\0', 0);
-            vector_huffman_node_push_back(tree->gc, cur_node);
+            vector_huffman_node_push_back(tree->gc, cur_node); // GC
         }
 
+        // at the end of the loop cur_node is pointing to the root or another leaf, every leaf has the symbol
         assert(cur_node);
-        cur_node->symbol = symbol;
-        cur_node->freq   = 1;
         assert(huffman_node_is_leaf(cur_node));
+
+        cur_node->symbol = symbol;
+        cur_node->freq   = 1; // a dummy value, we don't have any information about the frequencies stored in the original treee
     }
 
     return tree;
