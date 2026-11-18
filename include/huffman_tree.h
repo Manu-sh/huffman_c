@@ -55,8 +55,10 @@ void huffman_tree_free(huffman_tree_t *self) {
         return;
     }
 
-    while (LIKELY(!vector_huffman_node_is_empty(self->gc)))
+    while (LIKELY(!vector_huffman_node_is_empty(self->gc))) {
+        printf("huffman_node_free(%p)\n", (void *)vector_huffman_node_back(self->gc));
         huffman_node_free( vector_huffman_node_pop_back(self->gc) );
+    }
 
     vector_huffman_node_free(self->gc);
     free(self);

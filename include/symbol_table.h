@@ -114,3 +114,50 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
 
 
 #undef GC
+
+
+
+huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
+
+
+    huffman_tree_t *tree = calloc(1, sizeof(huffman_tree_t));
+
+    if (!(tree->gc = vector_huffman_node_new())) {
+        free(tree);
+        return NULL;
+    }
+
+    vector_huffman_node_push_back(
+        tree->gc,
+        tree->root = huffman_node_new_leaf('\0', 0)
+    );
+
+    for (uint_fast16_t symbol = 0; symbol < MAX_SYMBOLS; ++symbol) {
+
+        const vector_bit *const path = self->huffman_code[symbol];
+        if (vector_bit_is_empty(path))
+            continue;
+
+        // TODO: FUZZY TEST
+        // mkpath
+        huffman_node_t *cur_node = tree->root;
+        for (uint64_t i = 0; i < vector_bit_length(path); ++i) {
+            const bool direction = vector_bit_access(path, i); // CHILD_LEFT=0, CHILD_RIGHT=1
+
+            if (cur_node->child[direction]) {
+                cur_node = cur_node->child[direction]; // follow the direction if the node already exist
+                continue;
+            }
+
+            cur_node = cur_node->child[direction] = huffman_node_new_leaf('\0', 0);
+            vector_huffman_node_push_back(tree->gc, cur_node);
+        }
+
+        assert(cur_node);
+        cur_node->symbol = symbol;
+        cur_node->freq   = 1;
+        assert(huffman_node_is_leaf(cur_node));
+    }
+
+    return tree;
+}

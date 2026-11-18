@@ -44,6 +44,8 @@ char * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
 }
 
 
+
+#if 0
 int main() {
 
     //const char *s = "h";
@@ -69,6 +71,57 @@ int main() {
     }
 
     printf("len: %zu\n", vector_bit_length(v));
+    huffman_tree_free(tree);
+    histogram_free(hst);
+    // XX
+
+    vector_bit_free(v);
+    free(dst);
+    return 0;
+}
+#endif
+
+int main() {
+
+    //const char *s = "h";
+    //const char *s = "hh";
+    const char *s = "hello world";
+    vector_bit *v = encode(s);
+    char *dst = malloc( vector_bit_length(v) + 1 );
+    vector_bit_to_cstr(v, dst, vector_bit_length(v) + 1);
+
+    // XX
+    histogram_t *hst = histogram_new();
+    histogram_calc(hst, (uint8_t *)s, strlen(s));
+
+    huffman_tree_t *tree = huffman_tree_new(hst);
+    symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
+
+
+
+
+
+    huffman_tree_t *tree_clone = symbol_table_to_huffman_tree(symbol_table);
+
+
+    // TODO: SE C'È 1 SOLO SIMBOLO SBARELLA
+    for (uint64_t i = 0; i < vector_bit_length(v);) {
+        uint8_t symbol;
+        //printf("from: %zu\n", i);
+        uint64_t steps = huffman_tree_path2symbol(tree_clone, v,  i, &symbol);
+        printf("decoded sym: %c, steps: %zu\n", symbol, steps);
+        i += steps;
+    }
+
+    printf("len: %zu\n", vector_bit_length(v));
+
+
+
+    huffman_tree_free(tree_clone);
+
+
+
+    symbol_table_free(symbol_table);
     huffman_tree_free(tree);
     histogram_free(hst);
     // XX
