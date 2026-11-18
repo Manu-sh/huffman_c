@@ -13,11 +13,53 @@
 
 #include <stdint.h>
 
+#include <fifo/fifo_void_ptr.h>
+#include <lifo/lifo_void_ptr.h>
+
 
 typedef struct {
     vector_huffman_node *gc; // store huffman node somewhere in heap
     huffman_node_t *root;
 } huffman_tree_t;
+
+
+void dfs_free(huffman_tree_t *self) {
+
+    fifo_void_ptr *open   = fifo_void_ptr_new(); // node to visit
+    lifo_void_ptr *closed = lifo_void_ptr_new(); // visited node
+
+    fifo_void_ptr_push(open, self->root);
+
+    while (!fifo_void_ptr_is_empty(open)) { // TODO: sarebbe meglio un do-while ma mi fanno cagare
+
+        huffman_node_t *cur_node = (huffman_node_t *)fifo_void_ptr_pop(open);
+        lifo_void_ptr_push(closed, cur_node);
+
+        /*
+        printf("visiting the node(%p) [s:%c, f:%zu] {L: %p, R: %p}\n",
+            (void *)cur_node, cur_node->symbol, cur_node->freq,
+            (void *)cur_node->child[CHILD_LEFT],
+            (void *)cur_node->child[CHILD_RIGHT]
+        );
+        */
+
+        if (cur_node->child[CHILD_LEFT])
+            fifo_void_ptr_push(open, cur_node->child[CHILD_LEFT]);
+
+        if (cur_node->child[CHILD_RIGHT])
+            fifo_void_ptr_push(open, cur_node->child[CHILD_RIGHT]);
+    }
+
+    fifo_void_ptr_free(open);
+
+    while (!lifo_void_ptr_is_empty(closed)) {
+        huffman_node_t *node = (huffman_node_t *)lifo_void_ptr_pop(closed);
+        huffman_node_free(node);
+    }
+
+    lifo_void_ptr_free(closed);
+
+}
 
 
 bool lt(huffman_node_t *a, huffman_node_t *b) {
@@ -27,7 +69,7 @@ bool lt(huffman_node_t *a, huffman_node_t *b) {
 // TODO: fixme se l'albero ha altezza 1 ovvero c'è solo 1 carattere la funzione non printa una ceppa
 // in altre parole se la radice è una foglia allora siamo in un edge case da gestire a parte
 
-uint64_t huffman_tree_path2symbol(huffman_tree_t *self, const vector_bit *bit_stream,
+uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vector_bit *bit_stream,
     uint64_t from_index, uint8_t *symbol) {
 
     const uint64_t blen = vector_bit_length(bit_stream);

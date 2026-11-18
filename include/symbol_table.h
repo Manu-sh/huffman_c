@@ -113,7 +113,7 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
 #undef GC
 
 
-
+// TODO: QUESTO DEVE STARE IN HUFFAN_TREE.H?
 huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
 
     huffman_tree_t *tree = _huffman_tree_new();
@@ -132,13 +132,16 @@ huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
         // mkpath() TODO: FUZZY TEST
         huffman_node_t *cur_node = tree->root;
         for (uint16_t i = 0; i < huffman_path_length(path); ++i) {
+
             const bool direction = huffman_path_access(path, i); // CHILD_LEFT=0, CHILD_RIGHT=1
 
+            // follow the direction if the node already exist
             if (cur_node->child[direction]) {
-                cur_node = cur_node->child[direction]; // follow the direction if the node already exist
+                cur_node = cur_node->child[direction];
                 continue;
             }
 
+            // otherwise place a new node
             cur_node = cur_node->child[direction] = huffman_node_new_leaf('\0', 0);
             vector_huffman_node_push_back(tree->gc, cur_node); // GC
         }
