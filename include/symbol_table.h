@@ -90,16 +90,13 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
             huffman_path_add_step(path_cpy, CHILD_LEFT);
         }
 
-        printf("->> huffman_path_free(%p)\n", (void *)path);
-        huffman_path_free(path);
+        // printf("->> huffman_path_free(%p)\n", (void *)path);
+        huffman_path_free(path); // free the visited path
     }
 
     lifo_pair_free(open);
     return self;
 }
-
-
-#undef GC
 
 
 // TODO: QUESTO DEVE STARE IN HUFFAN_TREE.H?

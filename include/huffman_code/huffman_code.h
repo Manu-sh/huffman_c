@@ -1,7 +1,9 @@
 #pragma once
 
-// TODO: SPOSTARE STA ROBA IN HUFFMAN_CODE.H
 #include <stdint.h>
+#include <assert.h>
+#include <stdbool.h>
+
 #define HUFFMAN_CODE_MAX_SYMBOLS 256 // a byte can store 256 different symbols
 
 // i prefix-free-code sono lunghi al massimo 256-1
@@ -9,9 +11,6 @@
 // the reason is that every prefix free code (length in bits) never exceed the
 // (number of symbols in the alphabet - 1) = 255 bits
 #define HUFFMAN_CODE_MAX_LENGTH (HUFFMAN_CODE_MAX_SYMBOLS - 1)
-
-#include <assert.h>
-#include <stdbool.h>
 
 //#define VECTOR_BIT_DEFAULT_BIT_CAPACITY HUFFMAN_CODE_MAX_SYMBOLS
 #include <vector_bit/vector_bit.h>

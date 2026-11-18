@@ -1,20 +1,18 @@
 #pragma once
-#include "utils.h"
-#include "vector_bit/vector_bit.h"
-#include <assert.h>
-#include <histogram.h>
-#include <stdbool.h>
 #include <stdio.h>
+
+#include <assert.h>
+#include <stdbool.h>
 #include <stdlib.h>
+#include <stdint.h>
+
+#include <utils.h>
+#include <vector_bit/vector_bit.h>
+#include <histogram.h>
 
 #include <huffman_tree/ds/pqueue_huffman_node.h>
 #include <huffman_tree/huffman_node.h>
-
-#include <stdint.h>
-
 #include <fifo/fifo_void_ptr.h>
-#include <lifo/lifo_void_ptr.h>
-
 
 typedef struct {
     huffman_node_t *root;
