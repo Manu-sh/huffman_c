@@ -83,7 +83,7 @@ int main() {
 
 int main() {
 
-    //const char *s = "h";
+    //const char *s = "hh";
     //const char *s = "hh";
     const char *s = "hello world";
     vector_bit *v = encode(s);
@@ -115,14 +115,12 @@ int main() {
 
     printf("len: %zu\n", vector_bit_length(v));
 
-    dfs_test(tree_clone);
-
-
-    huffman_tree_free(tree_clone);
-
-
 
     symbol_table_free(symbol_table);
+
+    assert(tree->root != tree_clone->root);
+
+    huffman_tree_free(tree_clone);
     huffman_tree_free(tree);
     histogram_free(hst);
     // XX

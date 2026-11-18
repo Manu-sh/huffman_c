@@ -121,7 +121,7 @@ huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
 
     tree->root = huffman_node_new_leaf('\0', 0);
 
-    vector_huffman_node_push_back(tree->gc, tree->root); // GC
+   //vector_huffman_node_push_back(tree->gc, tree->root); // GC
 
     for (uint_fast16_t symbol = 0; symbol < VLEN(self->huffman_code); ++symbol) {
 
@@ -143,7 +143,7 @@ huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
 
             // otherwise place a new node
             cur_node = cur_node->child[direction] = huffman_node_new_leaf('\0', 0);
-            vector_huffman_node_push_back(tree->gc, cur_node); // GC
+            //vector_huffman_node_push_back(tree->gc, cur_node); // GC
         }
 
         // at the end of the loop cur_node is pointing to the root or another leaf, every leaf has the symbol

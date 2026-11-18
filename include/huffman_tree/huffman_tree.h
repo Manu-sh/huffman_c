@@ -8,7 +8,6 @@
 #include <stdlib.h>
 
 #include <huffman_tree/ds/pqueue_huffman_node.h>
-#include <huffman_tree/ds/vector_huffman_node.h>
 #include <huffman_tree/huffman_node.h>
 
 #include <stdint.h>
@@ -18,12 +17,15 @@
 
 
 typedef struct {
-    vector_huffman_node *gc; // store huffman node somewhere in heap
     huffman_node_t *root;
 } huffman_tree_t;
 
 
-void dfs_free(huffman_tree_t *self) {
+// TODO, fargli accettare un huffman_node_t e spostare in huffman_node.h come dfs_subtree_free()?
+//  in quel caso però il nodo passato come argomento non dovrà essere liberato ma solo i suoi figli, quindi andranno aggiornati i ptr
+void _dfs_free(huffman_tree_t *self) {
+
+    if (!self->root) return;
 
     fifo_void_ptr *open   = fifo_void_ptr_new(); // node to visit
     lifo_void_ptr *closed = lifo_void_ptr_new(); // visited node
@@ -54,13 +56,14 @@ void dfs_free(huffman_tree_t *self) {
 
     while (!lifo_void_ptr_is_empty(closed)) {
         huffman_node_t *node = (huffman_node_t *)lifo_void_ptr_pop(closed);
+        // printf("->> huffman_node_free(%p)\n", (void *)node);
         huffman_node_free(node);
     }
 
     lifo_void_ptr_free(closed);
+    self->root = NULL;
 
 }
-
 
 bool lt(huffman_node_t *a, huffman_node_t *b) {
     return a->freq > b->freq;
@@ -93,30 +96,11 @@ uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vector_bit *
 
 
 huffman_tree_t * _huffman_tree_new() {
-
-    huffman_tree_t *self = calloc(1, sizeof(huffman_tree_t));
-
-    if (!(self->gc = vector_huffman_node_new())) {
-        free(self);
-        return NULL;
-    }
-
-    return self;
+    return calloc(1, sizeof(huffman_tree_t));
 }
 
 void huffman_tree_free(huffman_tree_t *self) {
-
-    if (!(self->gc)) {
-        free(self);
-        return;
-    }
-
-    while (LIKELY(!vector_huffman_node_is_empty(self->gc))) {
-        printf("huffman_node_free(%p)\n", (void *)vector_huffman_node_back(self->gc));
-        huffman_node_free( vector_huffman_node_pop_back(self->gc) );
-    }
-
-    vector_huffman_node_free(self->gc);
+    _dfs_free(self);
     free(self);
 }
 
@@ -139,16 +123,11 @@ huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
         return extract_min(q) // return the root tree
     */
 
+    pqueue_huffman_node *pq = pqueue_huffman_node_new(lt);
     for (uint_fast16_t symbol = 0; symbol < VLEN(histogram->frequency); symbol++) {
         if (histogram->frequency[symbol] == 0) continue;
-        vector_huffman_node_push_back(self->gc, huffman_node_new_leaf(symbol, histogram->frequency[symbol]));
+        pqueue_huffman_node_add(pq, huffman_node_new_leaf(symbol, histogram->frequency[symbol])); // TODO: ex. GC
     }
-
-    pqueue_huffman_node *pq = pqueue_huffman_node_new(lt);
-
-    for (int i = 0, len = vector_huffman_node_length(self->gc); i < len; i++)
-        pqueue_huffman_node_add(pq, vector_huffman_node_access(self->gc, i) );
-
 
     while (LIKELY(pqueue_huffman_node_length(pq) > 1)) {
 
@@ -157,10 +136,9 @@ huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
             break;
 
         huffman_node_t *y = pqueue_huffman_node_remove(pq);
-        huffman_node_t *z = huffman_node_new_subtree(x, y);
+        huffman_node_t *z = huffman_node_new_subtree(x, y); // TODO: ex. GC
         assert(z);
 
-        vector_huffman_node_push_back(self->gc, z);
         pqueue_huffman_node_add(pq, z);
     }
 

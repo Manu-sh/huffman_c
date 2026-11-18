@@ -29,15 +29,27 @@ target_include_directories(${PROJECT_NAME} PRIVATE "${data_structures_SOURCE_DIR
 
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${INC_PATH})
+
+option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
+if(ENABLE_ASAN)
+    # Flag per il compilatore
+    target_compile_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined,null,alignment,leak,pointer-compare,pointer-subtract,unreachable)
+
+    # Flag per il linker
+    target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined,null,alignment,leak,pointer-compare,pointer-subtract,unreachable)
+endif()
+
+
+
 target_compile_options(${PROJECT_NAME}
     PRIVATE
         -std=c11
         #-O3 -ffast-math -funroll-loops -march=native -mtune=native
         #-funswitch-loops -ftree-vectorize -fivopts -fmodulo-sched -flto
-
         -Wall -Wextra -Wno-unused-function -pedantic -pipe
         -ftrapv -fstack-protector-all -fstack-protector-strong
         -fno-strict-aliasing
         -g3
+
         #-DNDebug
 )
