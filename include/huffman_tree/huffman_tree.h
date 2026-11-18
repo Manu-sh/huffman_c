@@ -27,15 +27,12 @@ void _dfs_free(huffman_tree_t *self) {
 
     if (!self->root) return;
 
-    fifo_void_ptr *open   = fifo_void_ptr_new(); // node to visit
-    lifo_void_ptr *closed = lifo_void_ptr_new(); // visited node
-
+    fifo_void_ptr *open = fifo_void_ptr_new(); // node to visit
     fifo_void_ptr_push(open, self->root);
 
     while (!fifo_void_ptr_is_empty(open)) { // TODO: sarebbe meglio un do-while ma mi fanno cagare
 
         huffman_node_t *cur_node = (huffman_node_t *)fifo_void_ptr_pop(open);
-        lifo_void_ptr_push(closed, cur_node);
 
         /*
         printf("visiting the node(%p) [s:%c, f:%zu] {L: %p, R: %p}\n",
@@ -50,19 +47,12 @@ void _dfs_free(huffman_tree_t *self) {
 
         if (cur_node->child[CHILD_RIGHT])
             fifo_void_ptr_push(open, cur_node->child[CHILD_RIGHT]);
+
+        huffman_node_free(cur_node); // free the visited node
     }
 
     fifo_void_ptr_free(open);
-
-    while (!lifo_void_ptr_is_empty(closed)) {
-        huffman_node_t *node = (huffman_node_t *)lifo_void_ptr_pop(closed);
-        // printf("->> huffman_node_free(%p)\n", (void *)node);
-        huffman_node_free(node);
-    }
-
-    lifo_void_ptr_free(closed);
     self->root = NULL;
-
 }
 
 bool lt(huffman_node_t *a, huffman_node_t *b) {
