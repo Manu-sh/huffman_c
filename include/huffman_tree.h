@@ -34,23 +34,18 @@ uint64_t huffman_tree_path2symbol(huffman_tree_t *self, const vector_bit *path,
     assert(from_index < blen);
 
     huffman_node_t *cur_node = self->root;
-    for (uint64_t b = from_index; b < blen; ++b) {
-        assert(cur_node);
+    uint64_t bit_idx = from_index;
 
-        if (huffman_node_is_leaf(cur_node)) {
-            *symbol = cur_node->symbol;
-            return b - from_index + (self->root == cur_node); // TODO: fixme
-        }
-
-        assert(b < blen);
-
-        const bool direction = vector_bit_access(path, b); // CHILD_LEFT=0, CHILD_RIGHT=1
+    while (cur_node && !huffman_node_is_leaf(cur_node)) {
+        if (bit_idx >= blen) return 0;
+        const bool direction = vector_bit_access(path, bit_idx); // CHILD_LEFT=0, CHILD_RIGHT=1
         cur_node = cur_node->child[direction];
+        ++bit_idx;
     }
 
-    //assert(0);
+    assert(cur_node);
     *symbol = cur_node->symbol;
-    return from_index + (self->root == cur_node); // TODO: fixme
+    return bit_idx - from_index + (cur_node == self->root);
 }
 
 

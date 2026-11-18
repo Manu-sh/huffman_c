@@ -57,7 +57,7 @@ static symbol_table_t * _symbol_table_new() {
 void symbol_table_free(symbol_table_t *self) {
 
     for (int_fast16_t i = 0; i < MAX_SYMBOLS; ++i) {
-        printf("vector_bit_free(%p)\n", (void *)self->huffman_code[i]);
+        // printf("vector_bit_free(%p)\n", (void *)self->huffman_code[i]);
         vector_bit_free(self->huffman_code[i]);
         self->huffman_code[i] = NULL;
     }

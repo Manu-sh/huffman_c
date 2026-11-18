@@ -46,7 +46,9 @@ char * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
 
 int main() {
 
-    const char *s = "";
+    //const char *s = "h";
+    //const char *s = "hh";
+    const char *s = "hello world";
     vector_bit *v = encode(s);
     char *dst = malloc( vector_bit_length(v) + 1 );
     vector_bit_to_cstr(v, dst, vector_bit_length(v) + 1);

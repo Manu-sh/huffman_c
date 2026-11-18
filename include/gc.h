@@ -52,7 +52,7 @@ void gc_flush(gc_t *self) {
 
     while (!vector_gc_entries_is_empty(self->entries)) {
         gc_entry_t entry = vector_gc_entries_pop_back(self->entries);
-        printf("free_fn(%p)\n", (void *)entry.ptr);
+        // printf("free_fn(%p)\n", (void *)entry.ptr);
         entry.free_fn(entry.ptr);
     }
 
