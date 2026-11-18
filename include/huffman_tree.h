@@ -1,6 +1,9 @@
 #pragma once
+#include "vector_bit/vector_bit.h"
 #include <assert.h>
 #include <histogram.h>
+#include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -18,8 +21,37 @@ bool lt(huffman_node_t *a, huffman_node_t *b) {
 typedef struct {
     vector_huffman_node *gc; // store huffman node somewhere in heap
     huffman_node_t *root;
-    uint32_t height;
 } huffman_tree_t;
+
+
+// TODO: fixme se l'albero ha altezza 1 ovvero c'è solo 1 carattere la funzione non printa una ceppa
+// in altre parole se la radice è una foglia allora siamo in un edge case da gestire a parte
+
+uint64_t huffman_tree_path2symbol(huffman_tree_t *self, const vector_bit *path,
+    uint64_t from_index, uint8_t *symbol) {
+
+    const uint64_t blen = vector_bit_length(path);
+    assert(from_index < blen);
+
+    huffman_node_t *cur_node = self->root;
+    for (uint64_t b = from_index; b < blen; ++b) {
+        assert(cur_node);
+
+        if (huffman_node_is_leaf(cur_node)) {
+            *symbol = cur_node->symbol;
+            return b - from_index + (self->root == cur_node); // TODO: fixme
+        }
+
+        assert(b < blen);
+
+        const bool direction = vector_bit_access(path, b); // CHILD_LEFT=0, CHILD_RIGHT=1
+        cur_node = cur_node->child[direction];
+    }
+
+    //assert(0);
+    *symbol = cur_node->symbol;
+    return from_index + (self->root == cur_node); // TODO: fixme
+}
 
 
 void huffman_tree_free(huffman_tree_t *self) {
@@ -68,6 +100,7 @@ huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
 
     for (uint_fast16_t symbol = 0; symbol < 256; symbol++) {
         if (histogram->frequency[symbol] == 0) continue;
+        //assert(histogram->frequency[symbol] > 0);
         vector_huffman_node_push_back(self->gc, huffman_node_new_leaf(symbol, histogram->frequency[symbol]));
     }
 

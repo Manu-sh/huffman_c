@@ -2,6 +2,7 @@
 #include "huffman_tree.h"
 #include "symbol_table.h"
 #include "vector_bit/vector_bit.h"
+#include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <gc.h>
@@ -36,17 +37,41 @@ vector_bit * encode(const char *s) {
 }
 
 
+char * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
+
+    // finchè non è una foglia (ovvero contiene un simbolo) prendi il prossimo bit
+
+}
+
+
 int main() {
 
-    const char *s = "hello world";
+    const char *s = "h";
     vector_bit *v = encode(s);
-
     char *dst = malloc( vector_bit_length(v) + 1 );
     vector_bit_to_cstr(v, dst, vector_bit_length(v) + 1);
 
-    printf("%s\n", dst);
+    // XX
+    histogram_t *hst = histogram_new();
+    histogram_calc(hst, (uint8_t *)s, strlen(s));
+
+    huffman_tree_t *tree = huffman_tree_new(hst);
+
+    // TODO: SE C'È 1 SOLO SIMBOLO SBARELLA
+    for (uint64_t i = 0; i < vector_bit_length(v);) {
+        uint8_t symbol;
+        //printf("from: %zu\n", i);
+        uint64_t steps = huffman_tree_path2symbol(tree, v,  i, &symbol);
+        printf("decoded sym: %c, steps: %zu\n", symbol, steps);
+        i += steps;
+    }
+
+    printf("len: %zu\n", vector_bit_length(v));
+    huffman_tree_free(tree);
+    histogram_free(hst);
+    // XX
+
     vector_bit_free(v);
     free(dst);
-
     return 0;
 }

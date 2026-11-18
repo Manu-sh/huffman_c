@@ -21,7 +21,7 @@ void histogram_calc(histogram_t *self, const uint8_t *data, uint64_t len) {
           die("overflow, invalid length value");
 
       for (uint64_t i = 0; i < len; ++i)
-          self->frequency[ data[i] ]++;
+          ++self->frequency[ data[i] ];
 }
 
 FORCED(inline) uint64_t histogram_get(histogram_t *self, const uint8_t symbol) {
