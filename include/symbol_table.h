@@ -11,6 +11,13 @@
 #define VECTOR_BIT_DEFAULT_BIT_CAPACITY MAX_SYMBOLS
 #include <vector_bit/vector_bit.h>
 
+// i prefix-free-code sono lunghi al massimo 256-1
+// the maximum length of prefix free codes, is 255.
+// the reason is that every prefix free code (length in bits) never exceed the
+// (number of symbols in the alphabet - 1) = 255 bits
+
+#define  HUFFMAN_CODE_MAX_LENGTH (MAX_SYMBOLS - 1)
+
 #include "huffman_node.h"
 #include "huffman_tree.h"
 #include "dfs_open_nodes_stack.h"
@@ -135,7 +142,7 @@ huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
     for (uint_fast16_t symbol = 0; symbol < MAX_SYMBOLS; ++symbol) {
 
         const vector_bit *const path = self->huffman_code[symbol];
-        if (vector_bit_is_empty(path))
+        if (vector_bit_is_empty(path) || vector_bit_length(path) > HUFFMAN_CODE_MAX_LENGTH)
             continue;
 
         // TODO: FUZZY TEST
