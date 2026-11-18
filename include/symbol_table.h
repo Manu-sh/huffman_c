@@ -78,7 +78,7 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
     }
 
 
-    lifo_pair *open = lifo_pair_new(); // a stack
+    lifo_pair *open = lifo_pair_new(); // a stack<node, path_to_reach_that_node>
 
     for (lifo_pair_push(open, (pair_t){root, GC(huffman_code_new())}); !lifo_pair_is_empty(open);) {
 
