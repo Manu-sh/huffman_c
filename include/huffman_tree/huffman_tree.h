@@ -6,10 +6,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <pqueue_huffman_node.h>
-#include <vector_huffman_node.h>
+#include <huffman_tree/pqueue_huffman_node.h>
+#include <huffman_tree/vector_huffman_node.h>
+#include <huffman_tree/huffman_node.h>
 
-#include <huffman_node.h>
 #include <stdint.h>
 
 

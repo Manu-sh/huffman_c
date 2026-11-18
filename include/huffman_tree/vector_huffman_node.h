@@ -1,6 +1,6 @@
 #pragma once
 
-#include <huffman_node.h>
+#include <huffman_tree/huffman_node.h>
 
 #undef TYPENAME
 #undef TYPEID

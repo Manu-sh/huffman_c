@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector_bit/vector_bit.h>
-#include "huffman_node.h"
+#include <huffman_tree/huffman_node.h>
 
 typedef struct {
     const huffman_node_t *node;

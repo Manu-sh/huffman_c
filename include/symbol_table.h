@@ -18,8 +18,8 @@
 
 #define  HUFFMAN_CODE_MAX_LENGTH (MAX_SYMBOLS - 1)
 
-#include "huffman_node.h"
-#include "huffman_tree.h"
+#include <huffman_tree/huffman_node.h>
+#include <huffman_tree/huffman_tree.h>
 #include "dfs_open_nodes_stack.h"
 
 // vector<bits>[256] -> map[sym] = huffman_code

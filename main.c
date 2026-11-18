@@ -1,5 +1,5 @@
 #include "histogram.h"
-#include "huffman_tree.h"
+#include <huffman_tree/huffman_tree.h>
 #include "symbol_table.h"
 #include "vector_bit/vector_bit.h"
 #include <assert.h>

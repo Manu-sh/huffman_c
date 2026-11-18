@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+#include <utils.h>
+
 enum { CHILD_LEFT, CHILD_RIGHT, CHILD_LEN };
 
 typedef struct huffman_node_t huffman_node_t;
