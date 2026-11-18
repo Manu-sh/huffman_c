@@ -23,14 +23,16 @@ typedef vector_bit huffman_code_t;
 #define huffman_code_is_empty(_SELF_)(vector_bit_is_empty(_SELF_))
 #define huffman_code_length(_SELF_)(vector_bit_length(_SELF_))
 #define huffman_code_dup(_SELF_)(vector_bit_dup(_SELF_))
+#define huffman_code_access(_SELF_, _BIT_INDEX_)(vector_bit_access(_SELF_, _BIT_INDEX_))
 #define huffman_code_free(_SELF_)(vector_bit_free(_SELF_))
 
 #define huffman_path_new() (huffman_code_new())
 #define huffman_path_is_empty(_SELF_)(huffman_code_is_empty(_SELF_))
 #define huffman_path_length(_SELF_)(huffman_code_length(_SELF_))
 #define huffman_path_dup(_SELF_)(huffman_code_dup(_SELF_))
-#define huffman_path_free(_SELF_)(huffman_code_free(_SELF_))
 #define huffman_path_add_step(_SELF_, _DIRECTION_)(vector_bit_push(_SELF_, _DIRECTION_))
+#define huffman_path_access(_SELF_, _BIT_INDEX_)(huffman_code_access(_SELF_, _BIT_INDEX_))
+#define huffman_path_free(_SELF_)(huffman_code_free(_SELF_))
 
 
 bool huffman_code_is_invalid(const huffman_code_t *self) {

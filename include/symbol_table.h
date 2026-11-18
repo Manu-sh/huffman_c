@@ -15,7 +15,7 @@
 // vector<bits>[256] -> map[sym] = huffman_code
 typedef struct {
     gc_t *to_free;
-    huffman_code_t *huffman_code[HUFFMAN_CODE_MAX_SYMBOLS];
+    huffman_code_t *huffman_code[256];
 } symbol_table_t;
 
 
@@ -36,7 +36,7 @@ static symbol_table_t * _symbol_table_new() {
         return NULL;
     }
 
-    for (int_fast16_t i = 0; i < HUFFMAN_CODE_MAX_SYMBOLS; ++i) {
+    for (int_fast16_t i = 0; i < VLEN(self->huffman_code); ++i) {
         self->huffman_code[i] = huffman_code_new();
 
         if (UNLIKELY(!self->huffman_code[i])) {
@@ -53,7 +53,7 @@ static symbol_table_t * _symbol_table_new() {
 
 void symbol_table_free(symbol_table_t *self) {
 
-    for (int_fast16_t i = 0; i < HUFFMAN_CODE_MAX_SYMBOLS; ++i) {
+    for (int_fast16_t i = 0; i < VLEN(self->huffman_code); ++i) {
         // printf("vector_bit_free(%p)\n", (void *)self->huffman_code[i]);
         huffman_code_free(self->huffman_code[i]);
         self->huffman_code[i] = NULL;
@@ -124,17 +124,17 @@ huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
         tree->root = huffman_node_new_leaf('\0', 0)
     );
 
-    for (uint_fast16_t symbol = 0; symbol < HUFFMAN_CODE_MAX_SYMBOLS; ++symbol) {
+    for (uint_fast16_t symbol = 0; symbol < VLEN(self->huffman_code); ++symbol) {
 
         const huffman_path_t *const path = self->huffman_code[symbol];
-        if (huffman_code_is_invalid(path))
+        if (huffman_path_is_invalid(path))
             continue;
 
         // TODO: FUZZY TEST
         // mkpath
         huffman_node_t *cur_node = tree->root;
-        for (uint64_t i = 0; i < vector_bit_length(path); ++i) {
-            const bool direction = vector_bit_access(path, i); // CHILD_LEFT=0, CHILD_RIGHT=1
+        for (uint16_t i = 0; i < huffman_path_length(path); ++i) {
+            const bool direction = huffman_path_access(path, i); // CHILD_LEFT=0, CHILD_RIGHT=1
 
             if (cur_node->child[direction]) {
                 cur_node = cur_node->child[direction]; // follow the direction if the node already exist
