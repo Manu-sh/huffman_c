@@ -5,7 +5,6 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #include <pqueue_huffman_node.h>
 #include <vector_huffman_node.h>
@@ -13,16 +12,16 @@
 #include <huffman_node.h>
 #include <stdint.h>
 
-bool lt(huffman_node_t *a, huffman_node_t *b) {
-    return a->freq > b->freq;
-}
-
 
 typedef struct {
     vector_huffman_node *gc; // store huffman node somewhere in heap
     huffman_node_t *root;
 } huffman_tree_t;
 
+
+bool lt(huffman_node_t *a, huffman_node_t *b) {
+    return a->freq > b->freq;
+}
 
 // TODO: fixme se l'albero ha altezza 1 ovvero c'è solo 1 carattere la funzione non printa una ceppa
 // in altre parole se la radice è una foglia allora siamo in un edge case da gestire a parte
@@ -60,13 +59,9 @@ void huffman_tree_free(huffman_tree_t *self) {
         huffman_node_free( vector_huffman_node_pop_back(self->gc) );
 
     vector_huffman_node_free(self->gc);
-
-    //#ifndef NDEBUG
-        memset(self, 0, sizeof(*self)); // set every member to 0 before free
-    //#endif
-
     free(self);
 }
+
 
 huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
 
@@ -77,7 +72,6 @@ huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
         free(self);
         return NULL;
     }
-
 
     /*
     huffman(c)
@@ -92,10 +86,8 @@ huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
         return extract_min(q) // return the root tree
     */
 
-
     for (uint_fast16_t symbol = 0; symbol < 256; symbol++) {
         if (histogram->frequency[symbol] == 0) continue;
-        //assert(histogram->frequency[symbol] > 0);
         vector_huffman_node_push_back(self->gc, huffman_node_new_leaf(symbol, histogram->frequency[symbol]));
     }
 

@@ -5,12 +5,9 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-enum {
-    CHILD_LEFT, CHILD_RIGHT, CHILD_LEN
-};
+enum { CHILD_LEFT, CHILD_RIGHT, CHILD_LEN };
 
 typedef struct huffman_node_t huffman_node_t;
-
 struct huffman_node_t {
     uint64_t freq;
     uint8_t symbol;
@@ -28,6 +25,7 @@ FORCED(inline) huffman_node_t * huffman_node_new_leaf(uint8_t symbol, uint64_t f
 
     return self;
 }
+
 
 FORCED(inline) huffman_node_t * huffman_node_new_subtree(huffman_node_t *left, huffman_node_t *right) {
 
@@ -54,6 +52,7 @@ FORCED(inline) huffman_node_t * huffman_node_new_subtree(huffman_node_t *left, h
 bool huffman_node_is_leaf(const huffman_node_t *self) {
     return self->child[CHILD_LEFT] == self->child[CHILD_RIGHT]; // nullptr == nullptr
 }
+
 
 void huffman_node_free(huffman_node_t *self) {
     free(self);

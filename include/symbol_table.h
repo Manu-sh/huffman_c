@@ -100,7 +100,6 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
             vector_bit_push(path_cpy, CHILD_RIGHT);
         }
 
-
         if (node->child[CHILD_LEFT]) {
             vector_bit *path_cpy = GC(vector_bit_dup(path));
             lifo_pair_push(open, (pair_t){node->child[CHILD_LEFT], path_cpy}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
