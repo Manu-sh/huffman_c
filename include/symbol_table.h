@@ -7,6 +7,8 @@
 
 #include <gc/gc.h>
 
+
+// TODO: SPOSTARE STA ROBA IN HUFFMAN_CODE.H
 #define MAX_SYMBOLS 256 // a byte can store 256 different symbols
 #define VECTOR_BIT_DEFAULT_BIT_CAPACITY MAX_SYMBOLS
 #include <vector_bit/vector_bit.h>
@@ -17,6 +19,10 @@
 // (number of symbols in the alphabet - 1) = 255 bits
 
 #define  HUFFMAN_CODE_MAX_LENGTH (MAX_SYMBOLS - 1)
+
+//    vector_bit *huffman_code[MAX_SYMBOLS]; -> incapsulare in huffman_code
+
+
 
 #include <huffman_tree/huffman_node.h>
 #include <huffman_tree/huffman_tree.h>
