@@ -6,8 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <huffman_tree/pqueue_huffman_node.h>
-#include <huffman_tree/vector_huffman_node.h>
+#include <huffman_tree/ds/pqueue_huffman_node.h>
+#include <huffman_tree/ds/vector_huffman_node.h>
 #include <huffman_tree/huffman_node.h>
 
 #include <stdint.h>

@@ -2,24 +2,8 @@
 #include <assert.h>
 #include <stdlib.h>
 
-typedef void (*release_memory_t)(void *);
-
-typedef struct {
-    void *ptr;
-    release_memory_t free_fn;
-} gc_entry_t;
-
-#undef TYPENAME
-#undef TYPEID
-
-#define TYPEID gc_entries
-#define TYPENAME gc_entry_t
-
-#include <details/generics/gvector/gvector.h>
-
-#undef TYPENAME
-#undef TYPEID
-
+#include <gc/gc_entry.h>
+#include <gc/ds/vector_gc_entries.h>
 
 typedef struct {
    vector_gc_entries *entries;

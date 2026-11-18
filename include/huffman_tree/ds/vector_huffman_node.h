@@ -1,3 +1,7 @@
+/*
+    VECTOR<huffman_node_t *>
+*/
+
 #pragma once
 
 #include <huffman_tree/huffman_node.h>

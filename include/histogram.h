@@ -1,9 +1,7 @@
 #pragma once
 
-#include "utils.h"
 #include <stdint.h>
 #include <stdlib.h>
-
 #include <utils.h>
 
 typedef struct {
