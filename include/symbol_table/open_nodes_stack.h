@@ -7,6 +7,10 @@
 typedef struct {
     const huffman_node_t *node; // the current node
     huffman_path_t *path;       // a list of edges in binary format to reach the current node (self->node)
+
+                                // !!!ATTENTION: or a single edge 0 if the is_leaf(root)
+                                // so having an edge with length 1 doesn't mean the node have childs
+                                // it could be the root it-self thus always check node->childs[direction] != NULL
 } pair_t;
 
 
