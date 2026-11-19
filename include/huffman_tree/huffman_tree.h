@@ -49,8 +49,13 @@ static uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vecto
 }
 
 // an empty huffman tree
-static FORCED(inline) huffman_tree_t * huffman_tree_new() {
-    return calloc(1, sizeof(huffman_tree_t));
+static FORCED(inline) huffman_tree_t * huffman_tree_new(huffman_node_t *root) {
+
+    huffman_tree_t *self = calloc(1, sizeof(huffman_tree_t));
+    if (!self) return NULL;
+
+    self->root = root;
+    return self;
 }
 
 static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
@@ -100,7 +105,7 @@ static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
 
 static huffman_tree_t * huffman_tree_make_from_histogram(const histogram_t *histogram) {
 
-    huffman_tree_t *self = huffman_tree_new();
+    huffman_tree_t *self = huffman_tree_new(NULL);
     if (!self) return NULL;
 
     /*
