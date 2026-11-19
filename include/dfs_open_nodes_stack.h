@@ -17,5 +17,6 @@ typedef struct {
 #define TYPEID pair
 #define TYPENAME pair_t
 #include <details/generics/gslinked_list/glifo.h>
+#include <details/generics/gslinked_list/glifo.c>
 #undef TYPENAME
 #undef TYPEID
