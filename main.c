@@ -36,7 +36,7 @@ vector_bit * encode(const char *s) {
     return ret;
 }
 
-
+#if 0
 char * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
 
     // finchè non è una foglia (ovvero contiene un simbolo) prendi il prossimo bit
@@ -45,7 +45,7 @@ char * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
 
 
 
-#if 0
+
 int main() {
 
     //const char *s = "h";
