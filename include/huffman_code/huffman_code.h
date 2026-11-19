@@ -4,6 +4,8 @@
 #include <assert.h>
 #include <stdbool.h>
 
+#include <utils.h>
+
 #define HUFFMAN_CODE_MAX_SYMBOLS 256 // a byte can store 256 different symbols
 
 // i prefix-free-code sono lunghi al massimo 256-1
@@ -34,11 +36,11 @@ typedef vector_bit huffman_code_t;
 #define huffman_path_free(_SELF_)(huffman_code_free(_SELF_))
 
 
-bool huffman_code_is_invalid(const huffman_code_t *self) {
+static FORCED(inline) bool huffman_code_is_invalid(const huffman_code_t *self) {
     return huffman_code_is_empty(self) || huffman_code_length(self) > HUFFMAN_CODE_MAX_LENGTH;
 }
 
-void huffman_path_merge(huffman_path_t *self, const huffman_path_t *other) {
+static FORCED(inline) void huffman_path_merge(huffman_path_t *self, const huffman_path_t *other) {
 
     if ((huffman_code_length(self) + huffman_code_length(other)) > HUFFMAN_CODE_MAX_LENGTH) {
         assert(0);

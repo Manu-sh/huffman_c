@@ -17,7 +17,7 @@ struct huffman_node_t {
 };
 
 
-FORCED(inline) huffman_node_t * huffman_node_new_leaf(uint8_t symbol, uint64_t frequency) {
+static FORCED(inline) huffman_node_t * huffman_node_new_leaf(uint8_t symbol, uint64_t frequency) {
 
     huffman_node_t *self = calloc(1, sizeof(huffman_node_t));
     if (!self) die("todo");
@@ -29,7 +29,7 @@ FORCED(inline) huffman_node_t * huffman_node_new_leaf(uint8_t symbol, uint64_t f
 }
 
 
-FORCED(inline) huffman_node_t * huffman_node_new_subtree(huffman_node_t *left, huffman_node_t *right) {
+static FORCED(inline) huffman_node_t * huffman_node_new_subtree(huffman_node_t *left, huffman_node_t *right) {
 
     assert(left && right);
 
@@ -51,11 +51,11 @@ FORCED(inline) huffman_node_t * huffman_node_new_subtree(huffman_node_t *left, h
 }
 
 
-bool huffman_node_is_leaf(const huffman_node_t *self) {
+static FORCED(inline) bool huffman_node_is_leaf(const huffman_node_t *self) {
     return self->child[CHILD_LEFT] == self->child[CHILD_RIGHT]; // nullptr == nullptr
 }
 
 
-void huffman_node_free(huffman_node_t *self) {
+static FORCED(inline) void huffman_node_free(huffman_node_t *self) {
     free(self);
 }

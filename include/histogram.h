@@ -9,11 +9,11 @@ typedef struct {
 } histogram_t;
 
 
-histogram_t * histogram_new() {
+static FORCED(inline) histogram_t * histogram_new() {
     return calloc(1, sizeof(histogram_t));
 }
 
-void histogram_calc(histogram_t *self, const uint8_t *data, uint64_t len) {
+static void histogram_calc(histogram_t *self, const uint8_t *data, uint64_t len) {
 
     if (UNLIKELY(UINT64_MAX == len))
         die("overflow, invalid length value");
@@ -22,10 +22,10 @@ void histogram_calc(histogram_t *self, const uint8_t *data, uint64_t len) {
         ++self->frequency[ data[i] ];
 }
 
-FORCED(inline) uint64_t histogram_get(histogram_t *self, const uint8_t symbol) {
+static FORCED(inline) uint64_t histogram_get(histogram_t *self, const uint8_t symbol) {
     return self->frequency[symbol];
 }
 
-void histogram_free(histogram_t *self) {
+static FORCED(inline) void histogram_free(histogram_t *self) {
     free(self);
 }

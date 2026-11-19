@@ -21,7 +21,7 @@ typedef struct {
 
 // TODO, fargli accettare un huffman_node_t e spostare in huffman_node.h come dfs_subtree_free()?
 //  in quel caso però il nodo passato come argomento non dovrà essere liberato ma solo i suoi figli, quindi andranno aggiornati i ptr
-void _dfs_free(huffman_tree_t *self) {
+static void _dfs_free(huffman_tree_t *self) {
 
     if (!self->root) return;
 
@@ -60,7 +60,7 @@ bool lt(huffman_node_t *a, huffman_node_t *b) {
 // TODO: fixme se l'albero ha altezza 1 ovvero c'è solo 1 carattere la funzione non printa una ceppa
 // in altre parole se la radice è una foglia allora siamo in un edge case da gestire a parte
 
-uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vector_bit *bit_stream,
+static uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vector_bit *bit_stream,
     uint64_t from_index, uint8_t *symbol) {
 
     const uint64_t blen = vector_bit_length(bit_stream);
@@ -83,17 +83,17 @@ uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vector_bit *
 
 
 
-huffman_tree_t * _huffman_tree_new() {
+static FORCED(inline) huffman_tree_t * _huffman_tree_new() {
     return calloc(1, sizeof(huffman_tree_t));
 }
 
-void huffman_tree_free(huffman_tree_t *self) {
+static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
     _dfs_free(self);
     free(self);
 }
 
 
-huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
+static huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
 
     huffman_tree_t *self = _huffman_tree_new();
     if (!self) return NULL;

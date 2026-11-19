@@ -38,7 +38,7 @@ static symbol_table_t * _symbol_table_new() {
 }
 
 
-void symbol_table_free(symbol_table_t *self) {
+static void symbol_table_free(symbol_table_t *self) {
 
     for (int_fast16_t i = 0; i < VLEN(self->huffman_code); ++i) {
         // printf("vector_bit_free(%p)\n", (void *)self->huffman_code[i]);
@@ -50,7 +50,7 @@ void symbol_table_free(symbol_table_t *self) {
 }
 
 
-symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
+static symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
 
 
     const huffman_node_t *root = tree->root;
@@ -101,7 +101,7 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
 
 
 // TODO: QUESTO DEVE STARE IN HUFFAN_TREE.H?
-huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
+static huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
 
     huffman_tree_t *tree = _huffman_tree_new();
     if (!tree) return NULL;
