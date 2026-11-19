@@ -59,18 +59,19 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
     huffman_code_t **huffman_code = self->huffman_code;
 
     if (huffman_node_is_leaf(root)) {
-        huffman_path_add_step(huffman_code[root->symbol], CHILD_LEFT);
+        huffman_path_add_step(huffman_code[root->symbol], CHILD_LEFT); // assign an arbitrary huffman_code: 0
         return self;
     }
 
 
     lifo_pair *open = lifo_pair_new(); // a stack<node, path_to_reach_that_node>
 
-    for (lifo_pair_push(open, (pair_t){root, (huffman_code_new())}); !lifo_pair_is_empty(open);) {
+    for (lifo_pair_push(open, (pair_t){root, huffman_code_new()}); !lifo_pair_is_empty(open);) {
 
-        pair_t pair_node_path = lifo_pair_pop(open); // path is a list of edges in binary (left=0, right=1)
+        pair_t pair_node_path = lifo_pair_pop(open);
+
         const huffman_node_t *node = pair_node_path.node;
-        huffman_path_t       *path = pair_node_path.path;
+        huffman_path_t       *path = pair_node_path.path; // path is a list of edges in binary (left=0, right=1)
 
         if (huffman_node_is_leaf(node)) {
             huffman_path_merge(huffman_code[node->symbol], path); // concatenate
@@ -79,15 +80,15 @@ symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
         }
 
         if (node->child[CHILD_RIGHT]) {
-            huffman_code_t *path_cpy = huffman_code_dup(path);
-            lifo_pair_push(open, (pair_t){node->child[CHILD_RIGHT], path_cpy}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
-            huffman_path_add_step(path_cpy, CHILD_RIGHT);
+            huffman_code_t *path_right_child = huffman_code_dup(path);
+            huffman_path_add_step(path_right_child, CHILD_RIGHT);
+            lifo_pair_push(open, (pair_t){node->child[CHILD_RIGHT], path_right_child}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
         }
 
         if (node->child[CHILD_LEFT]) {
-            huffman_code_t *path_cpy = huffman_code_dup(path);
-            lifo_pair_push(open, (pair_t){node->child[CHILD_LEFT], path_cpy}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
-            huffman_path_add_step(path_cpy, CHILD_LEFT);
+            huffman_code_t *path_left_child = huffman_code_dup(path);
+            huffman_path_add_step(path_left_child, CHILD_LEFT);
+            lifo_pair_push(open, (pair_t){node->child[CHILD_LEFT], path_left_child}); // aggiungi il nodo alla pila con il relativo percorso fatto per raggiungerlo
         }
 
         // printf("->> huffman_path_free(%p)\n", (void *)path);
