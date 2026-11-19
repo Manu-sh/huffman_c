@@ -54,16 +54,16 @@ static void symbol_table_free(symbol_table_t *self) {
 
 static symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
 
-
-    const huffman_node_t *root = tree->root;
-
     symbol_table_t *self = _symbol_table_new();
     huffman_code_t **huffman_code = self->huffman_code;
+
+    const huffman_node_t *root = tree->root;
 
     if (huffman_node_is_leaf(root)) {
         huffman_path_add_step(huffman_code[root->symbol], CHILD_LEFT); // assign an arbitrary huffman_code: 0
         return self;
     }
+
 
 
     lifo_pair *open = lifo_pair_new(); // a stack<node, path_to_reach_that_node>
