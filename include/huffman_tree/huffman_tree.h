@@ -144,7 +144,10 @@ static huffman_tree_t * huffman_tree_make_from_histogram(const histogram_t *hist
     pqueue_huffman_node_free(pq);
 
     // TODO: workaround
-    if (huffman_node_is_leaf(self->root)) {
+    // se la radice è una foglia ciò significa che potrebbe contenere un simbolo (oppure nessuno)
+    // se contiene un simbolo fai in modo che l'huffmancode sia 0 e sposta tale simbolo come figlio
+    // nel suo nodo root->child[0]
+    if (huffman_node_is_leaf(self->root) && self->root->freq > 0) {
         self->root->child[CHILD_LEFT] = huffman_node_new_leaf(self->root->symbol, self->root->freq); // assign an arbitrary huffman_code: 0
         self->root->symbol = self->root->freq = 0;
     }
