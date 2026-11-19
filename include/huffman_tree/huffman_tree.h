@@ -57,9 +57,7 @@ bool lt(huffman_node_t *a, huffman_node_t *b) {
     return a->freq > b->freq;
 }
 
-// TODO: fixme se l'albero ha altezza 1 ovvero c'è solo 1 carattere la funzione non printa una ceppa
-// in altre parole se la radice è una foglia allora siamo in un edge case da gestire a parte
-
+// uint64_t steps = huffman_tree_path2symbol(huffman_tree, vbit, vbit_idx, &symbol)
 static uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vector_bit *bit_stream,
     uint64_t from_index, uint8_t *symbol) {
 
@@ -81,9 +79,8 @@ static uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vecto
     return bit_idx - from_index + (cur_node == self->root);
 }
 
-
-
-static FORCED(inline) huffman_tree_t * _huffman_tree_new() {
+// an empty huffman tree
+static FORCED(inline) huffman_tree_t * huffman_tree_new() {
     return calloc(1, sizeof(huffman_tree_t));
 }
 
@@ -93,9 +90,9 @@ static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
 }
 
 
-static huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
+static huffman_tree_t * huffman_tree_make_from_histogram(const histogram_t *histogram) {
 
-    huffman_tree_t *self = _huffman_tree_new();
+    huffman_tree_t *self = huffman_tree_new();
     if (!self) return NULL;
 
     /*
@@ -135,3 +132,11 @@ static huffman_tree_t * huffman_tree_new(const histogram_t *histogram) {
 
     return self;
 }
+
+/*
+#define huffman_tree_new(T) _Generic((T), \
+    const histogram_t * : huffman_tree_from_histogram(T), \
+          histogram_t * : huffman_tree_from_histogram(T), \
+          default : _huffman_tree_new() \
+)
+*/

@@ -100,10 +100,9 @@ static symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tre
 }
 
 
-// TODO: QUESTO DEVE STARE IN HUFFAN_TREE.H?
 static huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
 
-    huffman_tree_t *tree = _huffman_tree_new();
+    huffman_tree_t *tree = huffman_tree_new();
     if (!tree) return NULL;
 
     tree->root = huffman_node_new_leaf('\0', 0);

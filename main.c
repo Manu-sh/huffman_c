@@ -13,7 +13,7 @@ vector_bit * encode(const char *s) {
     histogram_t *hst = histogram_new();
     histogram_calc(hst, (uint8_t *)s, strlen(s));
 
-    huffman_tree_t *tree = huffman_tree_new(hst);
+    huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
 
     vector_bit *ret = vector_bit_new();
@@ -94,7 +94,7 @@ int main() {
     histogram_t *hst = histogram_new();
     histogram_calc(hst, (uint8_t *)s, strlen(s));
 
-    huffman_tree_t *tree = huffman_tree_new(hst);
+    huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
 
 
