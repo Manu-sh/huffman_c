@@ -5,8 +5,8 @@
 #include <huffman_tree/huffman_node.h>
 
 typedef struct {
-    const huffman_node_t *node;
-    huffman_path_t *path;
+    const huffman_node_t *node; // the current node
+    huffman_path_t *path;       // a list of edges in binary format to reach the current node (self->node)
 } pair_t;
 
 

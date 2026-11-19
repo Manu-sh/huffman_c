@@ -1,11 +1,11 @@
-#include "histogram.h"
+#include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
-#include "symbol_table.h"
-#include "vector_bit/vector_bit.h"
+#include <symbol_table/symbol_table.h>
+#include <vector_bit/vector_bit.h>
+
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <gc.h>
 #include <string.h>
 
 vector_bit * encode(const char *s) {

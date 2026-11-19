@@ -8,7 +8,7 @@
 #include <huffman_code/huffman_code.h>
 #include <huffman_tree/huffman_node.h>
 #include <huffman_tree/huffman_tree.h>
-#include "dfs_open_nodes_stack.h"
+#include <symbol_table/open_nodes_stack.h>
 
 // vector<bits>[256] -> map[sym] = huffman_code
 typedef struct {
@@ -39,6 +39,8 @@ static symbol_table_t * _symbol_table_new() {
 
 
 static void symbol_table_free(symbol_table_t *self) {
+
+    if (!self) return;
 
     for (int_fast16_t i = 0; i < VLEN(self->huffman_code); ++i) {
         // printf("vector_bit_free(%p)\n", (void *)self->huffman_code[i]);

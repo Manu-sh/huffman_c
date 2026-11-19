@@ -7,51 +7,17 @@
 #include <stdint.h>
 
 #include <utils.h>
-#include <vector_bit/vector_bit.h>
 #include <histogram.h>
 
 #include <huffman_tree/ds/pqueue_huffman_node.h>
 #include <huffman_tree/huffman_node.h>
+#include <vector_bit/vector_bit.h>
 #include <fifo/fifo_void_ptr.h>
 
 typedef struct {
     huffman_node_t *root;
 } huffman_tree_t;
 
-
-// TODO, fargli accettare un huffman_node_t e spostare in huffman_node.h come dfs_subtree_free()?
-//  in quel caso però il nodo passato come argomento non dovrà essere liberato ma solo i suoi figli, quindi andranno aggiornati i ptr
-static void _dfs_free(huffman_tree_t *self) {
-
-    if (!self->root) return;
-
-    fifo_void_ptr *open = fifo_void_ptr_new(); // node to visit
-    fifo_void_ptr_push(open, self->root);
-
-    while (!fifo_void_ptr_is_empty(open)) { // TODO: sarebbe meglio un do-while ma mi fanno cagare
-
-        huffman_node_t *cur_node = (huffman_node_t *)fifo_void_ptr_pop(open);
-
-        /*
-        printf("visiting the node(%p) [s:%c, f:%zu] {L: %p, R: %p}\n",
-            (void *)cur_node, cur_node->symbol, cur_node->freq,
-            (void *)cur_node->child[CHILD_LEFT],
-            (void *)cur_node->child[CHILD_RIGHT]
-        );
-        */
-
-        if (cur_node->child[CHILD_LEFT])
-            fifo_void_ptr_push(open, cur_node->child[CHILD_LEFT]);
-
-        if (cur_node->child[CHILD_RIGHT])
-            fifo_void_ptr_push(open, cur_node->child[CHILD_RIGHT]);
-
-        huffman_node_free(cur_node); // free the visited node
-    }
-
-    fifo_void_ptr_free(open);
-    self->root = NULL;
-}
 
 bool lt(huffman_node_t *a, huffman_node_t *b) {
     return a->freq > b->freq;
@@ -85,7 +51,42 @@ static FORCED(inline) huffman_tree_t * huffman_tree_new() {
 }
 
 static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
-    _dfs_free(self);
+
+    if (!self) return;
+
+    if (!self->root) {
+        free(self);
+        return;
+    }
+
+    // pre-order visit
+    fifo_void_ptr *open = fifo_void_ptr_new(); // node to visit
+    fifo_void_ptr_push(open, self->root);
+
+    while (!fifo_void_ptr_is_empty(open)) { // TODO: sarebbe meglio un do-while ma mi fanno cagare
+
+        huffman_node_t *cur_node = (huffman_node_t *)fifo_void_ptr_pop(open);
+
+        /*
+        printf("visiting the node(%p) [s:%c, f:%zu] {L: %p, R: %p}\n",
+            (void *)cur_node, cur_node->symbol, cur_node->freq,
+            (void *)cur_node->child[CHILD_LEFT],
+            (void *)cur_node->child[CHILD_RIGHT]
+        );
+        */
+
+        if (cur_node->child[CHILD_LEFT])
+            fifo_void_ptr_push(open, cur_node->child[CHILD_LEFT]);
+
+        if (cur_node->child[CHILD_RIGHT])
+            fifo_void_ptr_push(open, cur_node->child[CHILD_RIGHT]);
+
+        huffman_node_free(cur_node); // free the visited node
+    }
+
+    fifo_void_ptr_free(open);
+    self->root = NULL;
+
     free(self);
 }
 
