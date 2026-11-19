@@ -41,8 +41,11 @@ static uint64_t huffman_tree_path2symbol(const huffman_tree_t *self, const vecto
     }
 
     assert(cur_node);
+    assert(cur_node != self->root);
+
     *symbol = cur_node->symbol;
-    return bit_idx - from_index + (cur_node == self->root);
+    //return bit_idx - from_index + (cur_node == self->root);
+    return bit_idx - from_index;
 }
 
 // an empty huffman tree
@@ -67,19 +70,23 @@ static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
 
         huffman_node_t *cur_node = (huffman_node_t *)fifo_void_ptr_pop(open);
 
-        /*
+/*
         printf("visiting the node(%p) [s:%c, f:%zu] {L: %p, R: %p}\n",
             (void *)cur_node, cur_node->symbol, cur_node->freq,
             (void *)cur_node->child[CHILD_LEFT],
             (void *)cur_node->child[CHILD_RIGHT]
         );
-        */
+*/
 
         if (cur_node->child[CHILD_LEFT])
             fifo_void_ptr_push(open, cur_node->child[CHILD_LEFT]);
 
         if (cur_node->child[CHILD_RIGHT])
             fifo_void_ptr_push(open, cur_node->child[CHILD_RIGHT]);
+
+        printf("visiting the node(%p) [s:%c, f:%zu]\n",
+            (void *)cur_node, cur_node->symbol, cur_node->freq
+        );
 
         huffman_node_free(cur_node); // free the visited node
     }
@@ -130,6 +137,12 @@ static huffman_tree_t * huffman_tree_make_from_histogram(const histogram_t *hist
 
     self->root = pqueue_huffman_node_peek(pq);
     pqueue_huffman_node_free(pq);
+
+    // TODO: workaround
+    if (huffman_node_is_leaf(self->root)) {
+        self->root->child[CHILD_LEFT] = huffman_node_new_leaf(self->root->symbol, self->root->freq); // assign an arbitrary huffman_code: 0
+        self->root->symbol = self->root->freq = 0;
+    }
 
     return self;
 }

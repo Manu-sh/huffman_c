@@ -58,13 +58,7 @@ static symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tre
     huffman_code_t **huffman_code = self->huffman_code;
 
     const huffman_node_t *root = tree->root;
-
-    if (huffman_node_is_leaf(root)) {
-        huffman_path_add_step(huffman_code[root->symbol], CHILD_LEFT); // assign an arbitrary huffman_code: 0
-        return self;
-    }
-
-
+    assert(!huffman_node_is_leaf(root));
 
     lifo_pair *open = lifo_pair_new(); // a stack<node, path_to_reach_that_node>
 
@@ -107,6 +101,7 @@ static huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self)
     huffman_tree_t *tree = huffman_tree_new();
     if (!tree) return NULL;
 
+    // TODO: spostare la creazione del nodo radice direttamente nel costruttore dell'albero
     tree->root = huffman_node_new_leaf('\0', 0);
 
     for (uint_fast16_t symbol = 0; symbol < VLEN(self->huffman_code); ++symbol) {

@@ -20,10 +20,10 @@ vector_bit * encode(const char *s) {
     vector_bit_resize(ret, strlen(s)*8);
 
     for (const uint8_t *p = (uint8_t *)s; *p; ++p) {
-        //printf("%c -> ", *p);
+        printf("%c -> ", *p);
         const vector_bit *tmp = symbol_table->huffman_code[*p];
-        //char str_buffer[257];
-        //printf("%s\n", vector_bit_to_cstr(tmp, str_buffer, sizeof str_buffer));
+        char str_buffer[257];
+        printf("%s\n", vector_bit_to_cstr(tmp, str_buffer, sizeof str_buffer));
         vector_bit_cat(ret, tmp);
     }
 
@@ -36,15 +36,6 @@ vector_bit * encode(const char *s) {
     return ret;
 }
 
-#if 0
-char * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
-
-    // finchè non è una foglia (ovvero contiene un simbolo) prendi il prossimo bit
-
-}
-
-
-
 
 int main() {
 
@@ -55,40 +46,7 @@ int main() {
     char *dst = malloc( vector_bit_length(v) + 1 );
     vector_bit_to_cstr(v, dst, vector_bit_length(v) + 1);
 
-    // XX
-    histogram_t *hst = histogram_new();
-    histogram_calc(hst, (uint8_t *)s, strlen(s));
-
-    huffman_tree_t *tree = huffman_tree_new(hst);
-
-    // TODO: SE C'È 1 SOLO SIMBOLO SBARELLA
-    for (uint64_t i = 0; i < vector_bit_length(v);) {
-        uint8_t symbol;
-        //printf("from: %zu\n", i);
-        uint64_t steps = huffman_tree_path2symbol(tree, v,  i, &symbol);
-        printf("decoded sym: %c, steps: %zu\n", symbol, steps);
-        i += steps;
-    }
-
-    printf("len: %zu\n", vector_bit_length(v));
-    huffman_tree_free(tree);
-    histogram_free(hst);
-    // XX
-
-    vector_bit_free(v);
-    free(dst);
-    return 0;
-}
-#endif
-
-int main() {
-
-    //const char *s = "hh";
-    //const char *s = "hh";
-    const char *s = "hello world";
-    vector_bit *v = encode(s);
-    char *dst = malloc( vector_bit_length(v) + 1 );
-    vector_bit_to_cstr(v, dst, vector_bit_length(v) + 1);
+    printf("huffmancode: %s\n", dst);
 
     // XX
     histogram_t *hst = histogram_new();
@@ -104,16 +62,23 @@ int main() {
     huffman_tree_t *tree_clone = symbol_table_to_huffman_tree(symbol_table);
 
 
-    // TODO: SE C'È 1 SOLO SIMBOLO SBARELLA
+    for (uint64_t i = 0; i < vector_bit_length(v);) {
+        uint8_t symbol;
+        //printf("from: %zu\n", i);
+        uint64_t steps = huffman_tree_path2symbol(tree, v,  i, &symbol);
+        printf("tree -> decoded sym: %c, steps: %zu\n", symbol, steps);
+        i += steps;
+    }
+    printf("tree -> len: %zu\n", vector_bit_length(v));
+
     for (uint64_t i = 0; i < vector_bit_length(v);) {
         uint8_t symbol;
         //printf("from: %zu\n", i);
         uint64_t steps = huffman_tree_path2symbol(tree_clone, v,  i, &symbol);
-        printf("decoded sym: %c, steps: %zu\n", symbol, steps);
+        printf("tree clone -> decoded sym: %c, steps: %zu\n", symbol, steps);
         i += steps;
     }
-
-    printf("len: %zu\n", vector_bit_length(v));
+    printf("tree clone -> len: %zu\n", vector_bit_length(v));
 
 
     symbol_table_free(symbol_table);
