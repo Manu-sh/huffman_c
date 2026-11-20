@@ -99,7 +99,7 @@ static symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tre
 
 static huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
 
-    huffman_node_t *root = huffman_node_new_leaf(0, 0);
+    huffman_node_t *root = huffman_node_new();
     huffman_tree_t *tree = huffman_tree_new(root);
     if (!tree) {
         huffman_node_free(root);

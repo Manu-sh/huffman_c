@@ -66,10 +66,8 @@ static FORCED(inline) huffman_tree_t * huffman_tree_new(huffman_node_t *root) {
 
 static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
 
-    if (!self) return;
-
-    if (!self->root) {
-        free(self);
+    if (!self || !self->root) {
+        free(self); // free(null) is legit
         return;
     }
 
@@ -77,7 +75,7 @@ static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
     fifo_void_ptr *open = fifo_void_ptr_new(); // node to visit
     fifo_void_ptr_push(open, self->root);
 
-    while (!fifo_void_ptr_is_empty(open)) { // TODO: sarebbe meglio un do-while ma mi fanno cagare
+    while (!fifo_void_ptr_is_empty(open)) {
 
         huffman_node_t *cur_node = (huffman_node_t *)fifo_void_ptr_pop(open);
 

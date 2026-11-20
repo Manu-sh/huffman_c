@@ -16,6 +16,9 @@ struct huffman_node_t {
     huffman_node_t *child[CHILD_LEN];
 };
 
+static FORCED(inline) huffman_node_t * huffman_node_new() {
+    return calloc(1, sizeof(huffman_node_t));
+}
 
 static FORCED(inline) huffman_node_t * huffman_node_new_leaf(uint8_t symbol, uint64_t frequency) {
 
