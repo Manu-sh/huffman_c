@@ -1,13 +1,14 @@
 #include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
-#include <stdlib.h>
 #include <symbol_table/symbol_table.h>
 #include <vector_bit/vector_bit.h>
+#include <vector_u8.h>
 
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 vector_bit * encode(const char *s) {
 
@@ -28,13 +29,26 @@ vector_bit * encode(const char *s) {
         vector_bit_cat(ret, tmp);
     }
 
-    //printf("totali: %d\n", vector_gc_entries_length(garbage_collector.entries));
-
-    symbol_table_free(symbol_table); // TODO: rimuovere o cambiare il GC
+    symbol_table_free(symbol_table);
     huffman_tree_free(tree);
     histogram_free(hst);
 
     return ret;
+}
+
+vector_u8 * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
+
+    const uint64_t len = vector_bit_length(encoded);
+    vector_u8 *decoded = vector_u8_new();
+
+    uint8_t symbol;
+    for (uint64_t steps = 0, i = 0; i < len; i += steps) {
+        steps = decode_next_symbol(tree, encoded,  i, &symbol);
+        //printf("tree -> decoded sym: %c, steps: %zu\n", symbol, steps);
+        vector_u8_push_back(decoded, symbol);
+    }
+
+    return decoded;
 }
 
 
@@ -55,43 +69,18 @@ int main() {
 
     huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
+    huffman_tree_t *tree_clone   = symbol_table_to_huffman_tree(symbol_table);
 
+    vector_u8 *decoded_orig = decode(tree, v);
+    vector_u8 *decoded = decode(tree_clone, v);
 
+    printf("%.*s\n", vector_u8_length(decoded_orig), vector_u8_data(decoded_orig));
+    printf("%.*s\n", vector_u8_length(decoded), vector_u8_data(decoded));
 
-
-
-    huffman_tree_t *tree_clone = symbol_table_to_huffman_tree(symbol_table);
-
-
-    for (uint64_t i = 0; i < vector_bit_length(v);) {
-
-        /*
-        uint8_t test_sym;
-        uint64_t test_step = decode_next_symbol(tree, v,  vector_bit_length(v) + 1, &test_sym);
-        printf("test_step: %zu", test_step);
-        exit(0);
-        */
-
-        uint8_t symbol;
-        //printf("from: %zu\n", i);
-        uint64_t steps = decode_next_symbol(tree, v,  i, &symbol);
-        printf("tree -> decoded sym: %c, steps: %zu\n", symbol, steps);
-        i += steps;
-    }
-    printf("tree -> len: %zu\n", vector_bit_length(v));
-
-    for (uint64_t i = 0; i < vector_bit_length(v);) {
-        uint8_t symbol;
-        //printf("from: %zu\n", i);
-        uint64_t steps = decode_next_symbol(tree_clone, v,  i, &symbol);
-        printf("tree clone -> decoded sym: %c, steps: %zu\n", symbol, steps);
-        i += steps;
-    }
-    printf("tree clone -> len: %zu\n", vector_bit_length(v));
-
+    vector_u8_free(decoded);
+    vector_u8_free(decoded_orig);
 
     symbol_table_free(symbol_table);
-
     assert(tree->root != tree_clone->root);
 
     huffman_tree_free(tree_clone);
