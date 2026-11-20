@@ -97,6 +97,7 @@ static symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tre
 }
 
 
+// you can use the huffman_tree * that this function return ONLY for decode() operations
 static huffman_tree_t * symbol_table_to_huffman_tree(const symbol_table_t *self) {
 
     huffman_node_t *root = huffman_node_new();
