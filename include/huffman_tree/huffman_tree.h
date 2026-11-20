@@ -38,14 +38,14 @@ static uint64_t decode_next_symbol(const huffman_tree_t *self,
         if (bit_idx >= blen) return 0;
         const bool direction = vector_bit_access(encoded, bit_idx); // CHILD_LEFT=0, CHILD_RIGHT=1
         cur_node = cur_node->child[direction];
-        ++bit_idx;
+        ++bit_idx; // TODO: probabile bug
     }
 
     assert(cur_node);
     assert(cur_node != self->root);
 
     *symbol = cur_node->symbol;
-    return bit_idx - from_index;
+    return MIN(bit_idx, blen) - from_index;
 }
 
 // an empty huffman tree

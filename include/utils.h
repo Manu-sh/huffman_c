@@ -22,9 +22,12 @@
 #define LIKELY(_EXP_)       __builtin_expect(_EXP_, 1)
 #define UNLIKELY(_EXP_)     __builtin_expect(_EXP_, 0)
 
-#define VLEN(_ARRAY_)((int)(sizeof(_ARRAY_) / sizeof(*_ARRAY_)))
+#define VLEN(_ARRAY_)((int)(sizeof((_ARRAY_)) / sizeof(*(_ARRAY_))))
 
 void die(const char *msg) {
     fprintf(stderr, "%s\n", msg);
     exit(EXIT_FAILURE);
 }
+
+
+#define MIN(_A_,_B_) ( ((_A_) < (_B_)) ? (_A_) : (_B_) )
