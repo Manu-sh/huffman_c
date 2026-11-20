@@ -65,7 +65,7 @@ int main() {
     for (uint64_t i = 0; i < vector_bit_length(v);) {
         uint8_t symbol;
         //printf("from: %zu\n", i);
-        uint64_t steps = huffman_tree_path2symbol(tree, v,  i, &symbol);
+        uint64_t steps = decode_next_symbol(tree, v,  i, &symbol);
         printf("tree -> decoded sym: %c, steps: %zu\n", symbol, steps);
         i += steps;
     }
@@ -74,7 +74,7 @@ int main() {
     for (uint64_t i = 0; i < vector_bit_length(v);) {
         uint8_t symbol;
         //printf("from: %zu\n", i);
-        uint64_t steps = huffman_tree_path2symbol(tree_clone, v,  i, &symbol);
+        uint64_t steps = decode_next_symbol(tree_clone, v,  i, &symbol);
         printf("tree clone -> decoded sym: %c, steps: %zu\n", symbol, steps);
         i += steps;
     }
