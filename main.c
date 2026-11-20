@@ -57,9 +57,9 @@ int main() {
     //const char *s = "h";
     //const char *s = "hh";
     const char *s = "hello world";
-    vector_bit *v = encode(s);
-    char *dst = malloc( vector_bit_length(v) + 1 );
-    vector_bit_to_cstr(v, dst, vector_bit_length(v) + 1);
+    vector_bit *encoded = encode(s);
+    char *dst = malloc( vector_bit_length(encoded) + 1 );
+    vector_bit_to_cstr(encoded, dst, vector_bit_length(encoded) + 1);
 
     printf("huffmancode: %s\n", dst);
 
@@ -71,8 +71,8 @@ int main() {
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
     huffman_tree_t *tree_clone   = symbol_table_to_huffman_tree(symbol_table);
 
-    vector_u8 *decoded_orig = decode(tree, v);
-    vector_u8 *decoded = decode(tree_clone, v);
+    vector_u8 *decoded_orig = decode(tree, encoded);
+    vector_u8 *decoded = decode(tree_clone, encoded);
 
     printf("%.*s\n", vector_u8_length(decoded_orig), vector_u8_data(decoded_orig));
     printf("%.*s\n", vector_u8_length(decoded), vector_u8_data(decoded));
@@ -88,7 +88,7 @@ int main() {
     histogram_free(hst);
     // XX
 
-    vector_bit_free(v);
+    vector_bit_free(encoded);
     free(dst);
     return 0;
 }
