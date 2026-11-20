@@ -1,3 +1,4 @@
+#include "huffman_code/huffman_code.h"
 #include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
 #include <symbol_table/symbol_table.h>
@@ -21,10 +22,10 @@ vector_bit * encode(const char *s) {
     vector_bit *ret = vector_bit_new();
     vector_bit_resize(ret, strlen(s)*8);
 
-    for (const uint8_t *p = (uint8_t *)s; *p; ++p) {
-        printf("%c -> ", *p);
-        const vector_bit *tmp = symbol_table->huffman_code[*p];
-        char str_buffer[257];
+    for (const uint8_t *ch = (uint8_t *)s; *ch; ++ch) {
+        printf("%c -> ", *ch);
+        const vector_bit *tmp = symbol_table_get(symbol_table, *ch);
+        char str_buffer[HUFFMAN_CODE_MAX_LENGTH + 1]; // +1 if for the string terminator '\0'
         printf("%s\n", vector_bit_to_cstr(tmp, str_buffer, sizeof str_buffer));
         vector_bit_cat(ret, tmp);
     }

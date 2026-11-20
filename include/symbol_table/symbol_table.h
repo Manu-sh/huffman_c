@@ -16,7 +16,6 @@ typedef struct {
     huffman_code_t *huffman_code[256];
 } symbol_table_t;
 
-
 // a private function that should not be called directly
 static symbol_table_t * _symbol_table_new() {
 
@@ -52,6 +51,9 @@ static void symbol_table_free(symbol_table_t *self) {
     free(self);
 }
 
+static FORCED(inline) huffman_code_t * symbol_table_get(const symbol_table_t *self, uint8_t symbol) {
+    return self->huffman_code[symbol];
+}
 
 static symbol_table_t * symbol_table_from_huffman_tree(const huffman_tree_t *tree) {
 
