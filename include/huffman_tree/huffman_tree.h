@@ -23,30 +23,36 @@ bool lt(huffman_node_t *a, huffman_node_t *b) {
     return a->freq > b->freq;
 }
 
+
 // uint64_t steps = decode_next_symbol(huffman_tree, vbit, vbit_idx, &symbol)
+// The return value step is a size, not and index
 static uint64_t decode_next_symbol(const huffman_tree_t *self,
     const vector_bit *encoded,
     uint64_t from_index, uint8_t *symbol) {
 
     const uint64_t blen = vector_bit_length(encoded);
-    assert(from_index < blen);
-
     huffman_node_t *cur_node = self->root;
-    uint64_t bit_idx = from_index;
+    uint64_t bit_idx;
 
-    while (cur_node && !huffman_node_is_leaf(cur_node)) {
-        if (bit_idx >= blen) return 0;
+    if (from_index >= blen || !cur_node)
+        return 0;
+
+    for (bit_idx = from_index; bit_idx < blen; ++bit_idx) {
+
+        if (huffman_node_is_leaf(cur_node)) { // symbol decoded
+            *symbol = cur_node->symbol;
+            return bit_idx - from_index;
+        }
+
         const bool direction = vector_bit_access(encoded, bit_idx); // CHILD_LEFT=0, CHILD_RIGHT=1
-        cur_node = cur_node->child[direction];
-        ++bit_idx; // TODO: probabile bug
+        if (!(cur_node = cur_node->child[direction]))
+            return 0; // invalid path/tree
     }
 
-    assert(cur_node);
-    assert(cur_node != self->root);
-
     *symbol = cur_node->symbol;
-    return MIN(bit_idx, blen) - from_index;
+    return bit_idx - from_index;
 }
+
 
 // an empty huffman tree
 static FORCED(inline) huffman_tree_t * huffman_tree_new(huffman_node_t *root) {

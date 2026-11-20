@@ -1,5 +1,6 @@
 #include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
+#include <stdlib.h>
 #include <symbol_table/symbol_table.h>
 #include <vector_bit/vector_bit.h>
 
@@ -63,6 +64,14 @@ int main() {
 
 
     for (uint64_t i = 0; i < vector_bit_length(v);) {
+
+        /*
+        uint8_t test_sym;
+        uint64_t test_step = decode_next_symbol(tree, v,  vector_bit_length(v) + 1, &test_sym);
+        printf("test_step: %zu", test_step);
+        exit(0);
+        */
+
         uint8_t symbol;
         //printf("from: %zu\n", i);
         uint64_t steps = decode_next_symbol(tree, v,  i, &symbol);
