@@ -71,14 +71,14 @@ void __fast_lookup_set(const fast_lookup_t *self, const huffman_code_t *hcode, u
     uint8_t v = vector_bit_back_byte_without_padding(hcode);
     uint8_t start = v << (k - l);
     uint8_t end   = (v + 1) << (k - l);
-
+/*
     printf("k=%hu\n", k);
     printf("l=%zu\n", l);
     printf("v=%hu\n", v);
-
+*/
     for (uint_fast16_t idx = start; idx < end; ++idx) {
         assert(idx < self->map_length);
-        printf("map[%04b] = { '%c', %zu }\n", idx, symbol, l);
+        //printf("map[%04b] = { '%c', %zu }\n", idx, symbol, l);
         self->map[idx] = (fast_lookup_entry_t) {
             .symbol     = symbol,
             .bit_length = l,
@@ -98,7 +98,7 @@ bool fast_lookup_get(fast_lookup_t *self, uint8_t chunk, uint8_t *symbol, uint64
     if (key != chunk || key >= self->map_length)
         return false;
 
-    const fast_lookup_entry_t *entry = &self->map[key];
+    const fast_lookup_entry_t *entry = self->map + key;
     *symbol   = entry->symbol;
     *sym_blen = entry->bit_length;
 

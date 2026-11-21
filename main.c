@@ -1,4 +1,6 @@
 #include "huffman_code/huffman_code.h"
+#include "vector_bit/bitutils.h"
+#include <asm-generic/errno-base.h>
 #include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
 #include <symbol_table/symbol_table.h>
@@ -10,6 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <fast_lookup/fast_lookup.h>
 
 vector_bit * encode(const char *s) {
 
@@ -52,7 +55,37 @@ vector_u8 * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
     return decoded;
 }
 
-#include <fast_lookup/fast_lookup.h>
+vector_u8 * decode2(const huffman_tree_t *tree, fast_lookup_t *fl, const vector_bit *encoded) {
+
+    const uint64_t len = vector_bit_length(encoded);
+    vector_u8 *decoded = vector_u8_new();
+
+    uint8_t symbol;
+    uint64_t sym_blen;
+
+    // TODO: andare fino a length-8
+    for (uint64_t bit_idx = 0; bit_idx < len;) {
+
+        uint8_t byte = take_few_bits(encoded->v[bit_idx / 8], fl->k);
+
+        if (fast_lookup_get(fl, byte, &symbol, &sym_blen)) {
+            //printf("here -> [%c, %zu]\n", symbol, sym_blen);
+            // break;
+            vector_u8_push_back(decoded, symbol);
+            bit_idx += sym_blen;
+            continue;
+        }
+
+        uint64_t steps = decode_next_symbol(tree, encoded, bit_idx, &symbol);
+        assert(steps);
+        vector_u8_push_back(decoded, symbol);
+        bit_idx += steps;
+
+    }
+
+    return decoded;
+}
+
 int main() {
 
     const char *s = "hello world";
@@ -73,8 +106,9 @@ int main() {
     fast_lookup_t *fl = fast_lookup_new( 8 );
     fast_lookup_populate(fl, symbol_table);
 
-    // fast_lookup_set(fl, symbol_table_get(symbol_table, 'l'), 'l');
-    // fast_lookup_set(fl, symbol_table_get(symbol_table, 'h'), 'h');
+    #if 0
+    fast_lookup_set(fl, symbol_table_get(symbol_table, 'l'), 'l');
+    fast_lookup_set(fl, symbol_table_get(symbol_table, 'h'), 'h');
 
     uint8_t symbol;
     uint64_t sym_blen;
@@ -82,6 +116,11 @@ int main() {
     printf("here -> [%c, %zu]\n", symbol, sym_blen);
     assert(fast_lookup_get(fl, 0b1000, &symbol, &sym_blen) );
     printf("here -> [%c, %zu]\n", symbol, sym_blen);
+    #endif
+
+    vector_u8 *decoded = decode2(tree, fl, encoded);
+    printf("decoded: \"%.*s\"\n", vector_u8_length(decoded), vector_u8_data(decoded));
+    vector_u8_free(decoded);
 
     symbol_table_free(symbol_table);
     huffman_tree_free(tree);

@@ -92,10 +92,10 @@ static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
 
         if (cur_node->child[CHILD_RIGHT])
             fifo_void_ptr_push(open, cur_node->child[CHILD_RIGHT]);
-
+/*
         printf("visiting the node(%p) [s:%c, f:%zu]\n",
             (void *)cur_node, cur_node->symbol, cur_node->freq
-        );
+        );*/
 
         huffman_node_free(cur_node); // free the visited node
     }
