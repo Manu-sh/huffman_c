@@ -52,7 +52,48 @@ vector_u8 * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
     return decoded;
 }
 
+#include <fast_lookup/fast_lookup.h>
+int main() {
 
+    const char *s = "hello world";
+    vector_bit *encoded = encode(s);
+
+    char *dst = malloc( vector_bit_length(encoded) + 1 );
+    vector_bit_to_cstr(encoded, dst, vector_bit_length(encoded) + 1);
+    printf("huffmancode: %s\n", dst);
+
+    // XX
+    histogram_t *hst = histogram_new();
+    histogram_calc(hst, (uint8_t *)s, strlen(s));
+
+    huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
+    symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
+
+
+    fast_lookup_t *fl = fast_lookup_new( 8 );
+    fast_lookup_populate(fl, symbol_table);
+
+    // fast_lookup_set(fl, symbol_table_get(symbol_table, 'l'), 'l');
+    // fast_lookup_set(fl, symbol_table_get(symbol_table, 'h'), 'h');
+
+    uint8_t symbol;
+    uint64_t sym_blen;
+    assert(fast_lookup_get(fl, 0b0100, &symbol, &sym_blen) );
+    printf("here -> [%c, %zu]\n", symbol, sym_blen);
+    assert(fast_lookup_get(fl, 0b1000, &symbol, &sym_blen) );
+    printf("here -> [%c, %zu]\n", symbol, sym_blen);
+
+    symbol_table_free(symbol_table);
+    huffman_tree_free(tree);
+    histogram_free(hst);
+
+    // TODO: fast_lookup_free(fl);
+
+    vector_bit_free(encoded);
+    free(dst);
+}
+
+#if 0
 int main() {
 
     //const char *s = "h";
@@ -93,3 +134,4 @@ int main() {
     free(dst);
     return 0;
 }
+#endif

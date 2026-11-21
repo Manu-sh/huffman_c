@@ -38,6 +38,22 @@ static symbol_table_t * _symbol_table_new() {
 }
 
 
+static huffman_code_t * symbol_table_longest(const symbol_table_t *self) {
+
+    huffman_code_t *hc_max = self->huffman_code[0];
+    uint_fast64_t hc_len = huffman_code_length(hc_max);
+
+    for (int_fast16_t i = 1; i < VLEN(self->huffman_code); ++i) {
+        huffman_code_t *c = self->huffman_code[i];
+        const uint_fast64_t l = huffman_code_length(c);
+        if (l <= hc_len) continue;
+        hc_max = c;
+        hc_len = l;
+    }
+
+    return hc_max;
+}
+
 static void symbol_table_free(symbol_table_t *self) {
 
     if (!self) return;
