@@ -38,23 +38,23 @@ typedef struct {
 
 typedef struct {
     fast_lookup_entry_t *map;
-    uint16_t map_length;
-    uint16_t k;
+    uint64_t length; // length of map in bytes
+    uint8_t kbits;      // length in bit of max_code_length
 } fast_lookup_t;
 
 // k=max_code_length
-static fast_lookup_t * fast_lookup_new(uint8_t k) {
+static fast_lookup_t * fast_lookup_new(uint8_t kbits) {
 
-    assert(k <= 8 && k > 1);
+    fast_lookup_t *self;
+    if (!(self = malloc(sizeof(fast_lookup_t))))
+        return NULL;
 
-    fast_lookup_t *self = malloc(sizeof(fast_lookup_t));
-    assert(self);
+    if (!(self->map = malloc(self->length = 1 << kbits))) {
+        free(self);
+        return NULL;
+    }
 
-    self->k = k;
-    self->map_length = 1 << k;
-    self->map = malloc(self->map_length);
-    assert(self->map);
-
+    self->kbits = kbits;
     return self;
 }
 
@@ -63,39 +63,40 @@ static fast_lookup_t * fast_lookup_new(uint8_t k) {
 
 void __fast_lookup_set(const fast_lookup_t *self, const huffman_code_t *hcode, uint8_t symbol) {
 
-    const uint8_t k = self->k;
-    uint64_t l = huffman_code_length(hcode);
+    const uint64_t l = huffman_code_length(hcode);
+    const uint8_t k = self->kbits;
 
     assert(l <= k); // es. k=8
 
     uint8_t v = vector_bit_back_byte_without_padding(hcode);
     uint8_t start = v << (k - l);
     uint8_t end   = (v + 1) << (k - l);
+    assert(end-1 < self->length);
+
 /*
     printf("k=%hu\n", k);
     printf("l=%zu\n", l);
     printf("v=%hu\n", v);
 */
+    const fast_lookup_entry_t entry = {
+        .symbol = symbol,
+        .bit_length = l
+    };
+
     for (uint_fast16_t idx = start; idx < end; ++idx) {
-        assert(idx < self->map_length);
         //printf("map[%04b] = { '%c', %zu }\n", idx, symbol, l);
-        self->map[idx] = (fast_lookup_entry_t) {
-            .symbol     = symbol,
-            .bit_length = l,
-        };
+        printf("map[%08b] = { '%c', %zu }\n", idx, symbol, l);
+        self->map[idx] = entry;
     }
 
 }
 
 bool fast_lookup_get(fast_lookup_t *self, uint8_t chunk, uint8_t *symbol, uint64_t *sym_blen) {
 
-    if (chunk > self->map_length)
-        return false;
-
     // TODO: probabilmente si può rimuovere tutto
     //assert(self->k == 8);
     uint8_t key = chunk;
-    if (key != chunk || key >= self->map_length)
+    if (key != chunk || key >= self->length)
         return false;
 
     const fast_lookup_entry_t *entry = self->map + key;
@@ -110,12 +111,12 @@ void fast_lookup_populate(fast_lookup_t *self, const symbol_table_t *symbol_tabl
 
     // SHRINK DOWN K
     huffman_code_t *hc = symbol_table_longest(symbol_table);
-    if (huffman_code_length(hc) < self->k)
-        self->k = huffman_code_length(hc);
+    if (!huffman_code_is_invalid(hc) && huffman_code_length(hc) < self->kbits)
+        self->kbits = huffman_code_length(hc);
 
     for (uint_fast16_t i = 0; i < 256; ++i) {
         const huffman_code_t *hc = symbol_table->huffman_code[i];
-        if (huffman_code_is_invalid(hc) || huffman_code_length(hc) > self->k)
+        if (huffman_code_is_invalid(hc) || huffman_code_length(hc) > self->kbits)
             continue;
 
         __fast_lookup_set(self, hc, i);
