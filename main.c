@@ -57,29 +57,35 @@ vector_u8 * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
 
 vector_u8 * decode2(const huffman_tree_t *tree, fast_lookup_t *fl, const vector_bit *encoded) {
 
+
+    const uint8_t CHUNK_SIZE = 8;
     const uint64_t len = vector_bit_length(encoded);
     vector_u8 *decoded = vector_u8_new();
+
+    if (len < CHUNK_SIZE) assert(0); // todo goto normal decode;
 
     uint8_t symbol;
     uint64_t sym_blen;
     int shm = 0;
 
-    // TODO: andare fino a length-8
-    for (uint64_t bit_idx = 0; bit_idx < len;) {
+    // TODO: decodificare poi gli ultimi len-CHUNK_SIZE bit normalmente
+
+    for (uint64_t bit_idx = 0; bit_idx < len - CHUNK_SIZE;) {
 
         uint8_t chunk = encoded->v[bit_idx / 8];
         chunk <<= shm;
 
-        uint8_t byte  = take_few_bits(chunk, fl->kbits);
+        uint8_t byte = take_few_bits(chunk, fl->kbits);
         printf("chunk -> %08b\n", chunk);
         printf("key -> %08b\n", byte);
+        printf("bit_i -> %zu\n", bit_idx);
 
         if (fast_lookup_get(fl, byte, &symbol, &sym_blen)) {
             //printf("here -> [%c, %zu]\n", symbol, sym_blen);
-            // break;
             vector_u8_push_back(decoded, symbol);
             bit_idx += sym_blen;
-            shm = sym_blen;
+            shm += sym_blen;
+            shm %= CHUNK_SIZE;
             continue;
         }
 
@@ -87,6 +93,7 @@ vector_u8 * decode2(const huffman_tree_t *tree, fast_lookup_t *fl, const vector_
         assert(steps);
         vector_u8_push_back(decoded, symbol);
         bit_idx += steps;
+        shm = 0;
     }
 
     return decoded;
