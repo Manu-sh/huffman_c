@@ -1,8 +1,13 @@
+#define _DEFAULT_SOURCE // required to enable htole32() macro
+
+
 #include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
 #include <symbol_table/symbol_table.h>
 #include <vector_bit/vector_bit.h>
 #include <vector_u8.h>
+
+#include <hafe/hafe.h>
 
 #include <assert.h>
 #include <stdint.h>
@@ -75,6 +80,12 @@ int main() {
 
     printf("%.*s\n", vector_u8_length(decoded_orig), vector_u8_data(decoded_orig));
     printf("%.*s\n", vector_u8_length(decoded), vector_u8_data(decoded));
+
+    FILE *file = fopen("test.hafe", "w+");
+    assert(file);
+    hafe_write(file, symbol_table, encoded);
+    fclose(file);
+
 
     vector_u8_free(decoded);
     vector_u8_free(decoded_orig);
