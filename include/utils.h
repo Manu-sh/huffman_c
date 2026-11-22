@@ -1,7 +1,9 @@
 #pragma once
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 
 /*
@@ -31,3 +33,12 @@ void die(const char *msg) {
 
 
 #define MIN(_A_,_B_) ( ((_A_) < (_B_)) ? (_A_) : (_B_) )
+
+
+static FORCED(inline) bool oswrite(FILE *file, const void *buf, size_t len) {
+    return fwrite(buf, len, 1, file) == 1;
+}
+
+static FORCED(inline) bool osread(void *buf, size_t len, FILE *file) {
+    return fread(buf, len, 1, file) == 1;
+}

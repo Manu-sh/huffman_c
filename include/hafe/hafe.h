@@ -1,5 +1,43 @@
+/*
+ * All integers are Little Endian.
+ * Size is in bytes unless "var".
+ *
+ * +--------+------+-------------+------------+--------------------------------+
+ * | Offset | Size | Name        | Example    | Description                    |
+ * +--------+------+-------------+------------+--------------------------------+
+ * | 0      | 4    | magic       | 4D616E75   | magic number                   |
+ * | 4      | 16   | reserved    | 1D x16     | reserved bytes                 |
+ * | 20     | 4    | symtab_len  | 3C000000   | symtab len bytes, u32 LE       |
+ * | 24     | var  | symbol_tbl  | -          | see symbol table on disk       |
+ * | var    | 8    | bs_len      | -          | bitstream len bits, u64 LE     |
+ * | var    | var  | bitstream   | -          | compressed bitstream           |
+ * +--------+------+-------------+------------+--------------------------------+
+ *
+ * bs_len excludes padding bits, if any.
+ *
+ * symbol_tbl is a contiguous sequence of variable-size entries.
+ * Each entry describes one symbol and its prefix code.
+ * Empty entries are not allowed.
+ *
+ * +--------+------+------------------------------------------+
+ * | Offset | Size | Field                                    |
+ * +--------+------+------------------------------------------+
+ * | 0      | 1    | symbol (uint8_t)                         |
+ * | 1      | 1    | prefix code length in bits, >0 (uint8_t) |
+ * | 2      | var  | prefix code, ceil(len/8) bytes, >=1 byte |
+ * +--------+------+------------------------------------------+
+ *
+ * The length field is in bits, excludes padding, and cannot be 0.
+ *
+ * Example: symbol 'c' with 3-bit prefix code 101:
+ *   write 1 byte 'c', 1 byte 3, 1 byte 101xxxxx.
+ *   Reader reads ceil(bits/8.0) bytes and uses only the first 3 bits.
+ */
+
+#include "vector_bit/bitutils.h"
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <vector_bit/vector_bit.h>
@@ -12,6 +50,18 @@
 #include <stdint.h>
 
 #include <endian.h>
+
+
+typedef struct {
+    symbol_table_t *st;
+    vector_bit *encoded;
+} hafe_distil_t;
+
+void hafe_distil_free(hafe_distil_t *self) {
+    symbol_table_free(self->st);
+    vector_bit_free(self->encoded);
+}
+
 
 typedef struct __attribute__((packed)) {
     uint8_t magic[4];
@@ -42,9 +92,9 @@ static bool write_entry(FILE *file, uint8_t sym, const huffman_code_t *hc) {
 
     bool ret;
 
-    ret = fputc(sym, file) != EOF;                                                   // symbol
-    ret = ret && (fwrite(&bit_length, sizeof(uint8_t), 1, file) == sizeof(uint8_t)); // length(huffman_code)
-    ret = ret && (fwrite(vector_bit_data(hc), byte_length, 1, file) == byte_length); // huffman_code
+    ret = fputc(sym, file) != EOF;                                // symbol
+    ret = ret && oswrite(file, &bit_length, sizeof(uint8_t));     // length(huffman_code)
+    ret = ret && oswrite(file, vector_bit_data(hc), byte_length); // huffman_code
 
     return ret;
 }
@@ -59,13 +109,13 @@ void hafe_write(FILE *file, const symbol_table_t *st, const vector_bit *encoded)
     memset(h.reserved, '\x1d',             16);
     h.symbol_table_length = htole32(hafe_calc_symbol_table_disk_size(st));
 
-    if (fwrite(h.magic, sizeof h.magic, 1, file) != 1)
+    if (!oswrite(file, h.magic, sizeof h.magic))
         die("error writing the magic number");
 
-    if (fwrite(h.reserved, sizeof h.reserved, 1, file) != 1)
+    if (!oswrite(file, h.reserved, sizeof h.reserved))
         die("error writing reserved bytes");
 
-    if (fwrite(&h.symbol_table_length, sizeof h.symbol_table_length, 1, file) != 1)
+    if (!oswrite(file, &h.symbol_table_length, sizeof h.symbol_table_length))
         die("error writing the symbol table size");
 
     // write symbol table
@@ -78,16 +128,119 @@ void hafe_write(FILE *file, const symbol_table_t *st, const vector_bit *encoded)
 
     // write the bitstream size in bits
     const uint64_t bitstream_bitsz = htole64(vector_bit_length(encoded));
-    if (fwrite(&bitstream_bitsz, sizeof bitstream_bitsz, 1, file) != 1)
+    if (!oswrite(file, &bitstream_bitsz, sizeof bitstream_bitsz))
         die("error writing the length in bits of bitstream");
 
     const uint64_t effective_byte_size = vector_bit_effective_byte_size(encoded);
-    if (fwrite(vector_bit_data(encoded), effective_byte_size, 1, file) != 1)
+    if (!oswrite(file, vector_bit_data(encoded), effective_byte_size))
         die("error writing the bitstream");
 
 }
 
 
-uint8_t * hafe_read(FILE *file) {
+// return 0 on failure otherwise the bytes read
+static size_t read_next_entry(symbol_table_t *st, FILE *file) {
+
+    size_t bread = 0;
+
+    uint8_t sym;        // symbol
+    uint8_t bit_length; // bitstream length in bits without padding
+
+
+    if (!osread(&sym, sizeof(uint8_t), file))
+        return 0;
+
+    bread += sizeof(uint8_t);
+
+
+    if (!osread(&bit_length, sizeof(uint8_t), file))
+        return 0;
+
+    bread += sizeof(uint8_t);
+
+
+
+    // we need this to know at which byte stop reading the bit-stream
+    uint8_t byte_length = bytes_required(bit_length);
+    if (byte_length == 0)
+        die("refuse to create a symbol table entry with size 0");
+
+    if (byte_length > 32) // max length for huffmancodes is 255 bit (32 byte)
+        die("invalid huffman code length");
+
+    uint8_t tmp[32];
+    if (!osread(tmp, byte_length, file))
+        return 0;
+
+    huffman_code_t *bit_stream = vector_bit_make_from_mem(tmp, bit_length);
+    if (!bit_stream)
+        return 0;
+
+    vector_bit_mov(st->huffman_code[sym], bit_stream);
+    vector_bit_free(bit_stream);
+
+
+    return bread += byte_length;
+}
+
+// | symbol  | bit_length(code) | prefix code |
+static symbol_table_t * hafe_read_symbol_table(FILE *file, uint32_t symbol_table_bsize) {
+
+    symbol_table_t *st = _symbol_table_new();
+    for (uint64_t byte_read = 0; byte_read != symbol_table_bsize;) { // i don't like much do-while
+        if (!(byte_read += read_next_entry(st, file)))
+            die("ooops read symbol table entry");
+    }
+
+    return st;
+}
+
+
+hafe_distil_t hafe_read(FILE *file) {
+
+    hafe_header_t h;
+
+    // read magic
+    if (!osread(h.magic, 4, file) || memcmp(h.magic, "\x4d\x61\x6e\x75", 4))
+        die("missing or invalid magic number");
+
+     // read and ignore reserved bytes
+    if (!osread(h.reserved, 16, file))
+        die("missing reserved bytes");
+
+    // read symbol_table length
+    if (!osread(&h.symbol_table_length, sizeof h.symbol_table_length, file))
+        die("missing symbol table length");
+
+    h.symbol_table_length = le32toh(h.symbol_table_length); // convert to host order
+
+    // read symbol table
+    symbol_table_t *st = hafe_read_symbol_table(file, h.symbol_table_length);
+
+
+    uint64_t bitstream_bitsz;
+    // read bitstream size in bits
+    if (!osread(&bitstream_bitsz, sizeof bitstream_bitsz, file)) {
+        symbol_table_free(st);
+        die("missing bitstream size in bits");
+    }
+
+    bitstream_bitsz = le64toh(bitstream_bitsz);
+
+    // finally read the bitstream
+    vector_bit *bit_stream = vector_bit_new();
+    vector_bit_resize(bit_stream, bitstream_bitsz);
+
+    // read the bitstream
+    if (!osread(vector_bit_data(bit_stream), bytes_required(bitstream_bitsz), file)) {
+        symbol_table_free(st);
+        vector_bit_free(bit_stream);
+        die("incomplete bitstream");
+    }
+
+    return (hafe_distil_t) {
+        .st = st,
+        .encoded = bit_stream,
+    };
 
 }
