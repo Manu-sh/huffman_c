@@ -238,6 +238,10 @@ hafe_distil_t hafe_read(FILE *file) {
         die("incomplete bitstream");
     }
 
+    // TODO: this is bad
+    assert(bit_stream->bit_capacity-1 >= bitstream_bitsz);
+    bit_stream->bit_idx = bitstream_bitsz;
+
     return (hafe_distil_t) {
         .st = st,
         .encoded = bit_stream,

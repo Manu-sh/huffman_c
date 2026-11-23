@@ -56,6 +56,7 @@ vector_u8 * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
     return decoded;
 }
 
+#if 0
 int main() {
 
     //const char *s = "h";
@@ -101,4 +102,31 @@ int main() {
     vector_bit_free(encoded);
     free(dst);
     return 0;
+}
+#endif
+
+
+int main(int argc, char *argv[]) {
+
+    assert(argc > 1);
+
+
+    FILE *file = fopen(argv[1], "r");
+    assert(file);
+
+    hafe_distil_t distil = hafe_read(file);
+    fclose(file);
+
+    huffman_tree_t *tree_clone = symbol_table_to_huffman_tree(distil.st);
+    vector_u8 *decoded = decode(tree_clone, distil.encoded);
+
+    assert(vector_bit_length(distil.encoded));
+
+    //printf("%.*s\n", vector_u8_length(decoded), vector_u8_data(decoded));
+
+    fwrite(vector_u8_data(decoded), vector_u8_length(decoded), 1, stdout);
+
+    huffman_tree_free(tree_clone);
+    vector_u8_free(decoded);
+    hafe_distil_free(&distil);
 }

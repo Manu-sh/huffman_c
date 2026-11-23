@@ -26,7 +26,7 @@ bool lt(huffman_node_t *a, huffman_node_t *b) {
 
 // uint64_t steps = decode_next_symbol(huffman_tree, vbit, vbit_idx, &symbol)
 // The return value step is a size, not and index
-static uint64_t decode_next_symbol(const huffman_tree_t *self,
+static FORCED(inline) uint64_t decode_next_symbol(const huffman_tree_t *self,
     const vector_bit *encoded,
     uint64_t from_index, uint8_t *symbol) {
 

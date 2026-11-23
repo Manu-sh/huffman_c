@@ -40,5 +40,8 @@ static FORCED(inline) bool oswrite(FILE *file, const void *buf, size_t len) {
 }
 
 static FORCED(inline) bool osread(void *buf, size_t len, FILE *file) {
-    return fread(buf, len, 1, file) == 1;
+
+    size_t x = fread(buf, len, 1, file);
+
+    return x == 1;
 }

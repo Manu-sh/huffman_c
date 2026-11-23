@@ -41,15 +41,32 @@ endif()
 
 
 
-target_compile_options(${PROJECT_NAME}
-    PRIVATE
-        -std=c11
-        #-O3 -ffast-math -funroll-loops -march=native -mtune=native
-        #-funswitch-loops -ftree-vectorize -fivopts -fmodulo-sched -flto
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  target_compile_options(${PROJECT_NAME}
+      PRIVATE
         -Wall -Wextra -Wno-unused-function -pedantic -pipe
         -ftrapv -fstack-protector-all -fstack-protector-strong
         -fno-strict-aliasing
-        -g3
+        -g3 -fno-omit-frame-pointer
+        -O0
+        -DDebug
+  )
 
-        #-DNDebug
-)
+  # yay -S --noconfirm doctest
+  include(CTest)
+  if(BUILD_TESTING)
+      message("Config build type: ${CMAKE_BUILD_TYPE}")
+      add_subdirectory(tests)
+  endif()
+
+elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
+  target_compile_options(${PROJECT_NAME}
+      PRIVATE
+          -std=c11
+          -pedantic -Wall -Wextra -Wno-unused-function -pipe
+          -fno-builtin-memcpy
+          -DNDebug
+          -Ofast -ffast-math -funroll-loops -march=native -mtune=native
+          -funswitch-loops -ftree-vectorize -fivopts -fmodulo-sched -flto
+  )
+endif()
