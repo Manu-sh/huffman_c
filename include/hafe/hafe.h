@@ -34,6 +34,7 @@
  *   Reader reads ceil(bits/8.0) bytes and uses only the first 3 bits.
  */
 
+#include "common/common.h"
 #include "vector_bit/bitutils.h"
 #include <stdbool.h>
 #include <stddef.h>
@@ -69,7 +70,8 @@ typedef struct __attribute__((packed)) {
     uint32_t symbol_table_length; // length in bytes of symbol table 32 bit unsigned integer in little endian
 } hafe_header_t;
 
-static uint32_t hafe_calc_symbol_table_disk_size(const symbol_table_t *st) {
+
+__helper uint32_t hafe_calc_symbol_table_disk_size(const symbol_table_t *st) {
 
     uint32_t bsize = 0;
     for (unsigned sym = 0; sym < HUFFMAN_CODE_MAX_SYMBOLS; ++sym) {
@@ -85,7 +87,7 @@ static uint32_t hafe_calc_symbol_table_disk_size(const symbol_table_t *st) {
 }
 
 
-static bool write_entry(FILE *file, uint8_t sym, const huffman_code_t *hc) {
+__helper bool write_entry(FILE *file, uint8_t sym, const huffman_code_t *hc) {
 
     uint8_t byte_length = vector_bit_effective_byte_size(hc);
     uint8_t bit_length = huffman_code_length(hc);
@@ -99,47 +101,9 @@ static bool write_entry(FILE *file, uint8_t sym, const huffman_code_t *hc) {
     return ret;
 }
 
-void hafe_write(FILE *file, const symbol_table_t *st, const vector_bit *encoded) {
-
-    if (!st || !encoded)
-        die("incomplete format, pls set symbol table and the encoded bitstream before calling hafe_write()");
-
-    hafe_header_t h;
-    memcpy(h.magic,    "\x4d\x61\x6e\x75",  4);
-    memset(h.reserved, '\x1d',             16);
-    h.symbol_table_length = htole32(hafe_calc_symbol_table_disk_size(st));
-
-    if (!oswrite(file, h.magic, sizeof h.magic))
-        die("error writing the magic number");
-
-    if (!oswrite(file, h.reserved, sizeof h.reserved))
-        die("error writing reserved bytes");
-
-    if (!oswrite(file, &h.symbol_table_length, sizeof h.symbol_table_length))
-        die("error writing the symbol table size");
-
-    // write symbol table
-    for (unsigned sym = 0; sym < HUFFMAN_CODE_MAX_SYMBOLS; ++sym) {
-        const huffman_code_t *hc = st->huffman_code[sym];
-        if (huffman_code_is_empty(hc)) continue;
-        if (!write_entry(file, sym, hc))
-            die("write_entry(): error writing the symbol table");
-    }
-
-    // write the bitstream size in bits
-    const uint64_t bitstream_bitsz = htole64(vector_bit_length(encoded));
-    if (!oswrite(file, &bitstream_bitsz, sizeof bitstream_bitsz))
-        die("error writing the length in bits of bitstream");
-
-    const uint64_t effective_byte_size = vector_bit_effective_byte_size(encoded);
-    if (!oswrite(file, vector_bit_data(encoded), effective_byte_size))
-        die("error writing the bitstream");
-
-}
-
 
 // return 0 on failure otherwise the bytes read
-static size_t read_next_entry(symbol_table_t *st, FILE *file) {
+__helper size_t read_next_entry(symbol_table_t *st, FILE *file) {
 
     size_t bread = 0;
 
@@ -182,6 +146,47 @@ static size_t read_next_entry(symbol_table_t *st, FILE *file) {
 
     return bread += byte_length;
 }
+
+
+void hafe_write(FILE *file, const symbol_table_t *st, const vector_bit *encoded) {
+
+    if (!st || !encoded)
+        die("incomplete format, pls set symbol table and the encoded bitstream before calling hafe_write()");
+
+    hafe_header_t h;
+    memcpy(h.magic,    "\x4d\x61\x6e\x75",  4);
+    memset(h.reserved, '\x1d',             16);
+    h.symbol_table_length = htole32(hafe_calc_symbol_table_disk_size(st));
+
+    if (!oswrite(file, h.magic, sizeof h.magic))
+        die("error writing the magic number");
+
+    if (!oswrite(file, h.reserved, sizeof h.reserved))
+        die("error writing reserved bytes");
+
+    if (!oswrite(file, &h.symbol_table_length, sizeof h.symbol_table_length))
+        die("error writing the symbol table size");
+
+    // write symbol table
+    for (unsigned sym = 0; sym < HUFFMAN_CODE_MAX_SYMBOLS; ++sym) {
+        const huffman_code_t *hc = st->huffman_code[sym];
+        if (huffman_code_is_empty(hc)) continue;
+        if (!write_entry(file, sym, hc))
+            die("write_entry(): error writing the symbol table");
+    }
+
+    // write the bitstream size in bits
+    const uint64_t bitstream_bitsz = htole64(vector_bit_length(encoded));
+    if (!oswrite(file, &bitstream_bitsz, sizeof bitstream_bitsz))
+        die("error writing the length in bits of bitstream");
+
+    const uint64_t effective_byte_size = vector_bit_effective_byte_size(encoded);
+    if (!oswrite(file, vector_bit_data(encoded), effective_byte_size))
+        die("error writing the bitstream");
+
+}
+
+
 
 // | symbol  | bit_length(code) | prefix code |
 static symbol_table_t * hafe_read_symbol_table(FILE *file, uint32_t symbol_table_bsize) {

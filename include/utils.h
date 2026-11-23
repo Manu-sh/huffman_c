@@ -35,13 +35,13 @@ void die(const char *msg) {
 #define MIN(_A_,_B_) ( ((_A_) < (_B_)) ? (_A_) : (_B_) )
 
 
+#define __helper static FORCED(inline)
+
+
 static FORCED(inline) bool oswrite(FILE *file, const void *buf, size_t len) {
     return fwrite(buf, len, 1, file) == 1;
 }
 
 static FORCED(inline) bool osread(void *buf, size_t len, FILE *file) {
-
-    size_t x = fread(buf, len, 1, file);
-
-    return x == 1;
+    return fread(buf, len, 1, file) == 1;
 }
