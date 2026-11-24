@@ -248,7 +248,7 @@ hafe_distil_t hafe_read(FILE *file) {
     }
 
     // TODO: this is bad
-    assert(bit_stream->bit_capacity >= bitstream_bitsz);
+    assert(bit_stream->bit_capacity > bitstream_bitsz);
     bit_stream->bit_idx = bitstream_bitsz;
 
     return (hafe_distil_t) {
