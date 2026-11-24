@@ -34,8 +34,6 @@
  *   Reader reads ceil(bits/8.0) bytes and uses only the first 3 bits.
  */
 
-#include "common/common.h"
-#include "vector_bit/bitutils.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -67,16 +65,20 @@ void hafe_distil_free(hafe_distil_t *self) {
 typedef struct __attribute__((packed)) {
     uint8_t magic[4];
     uint8_t reserved[16];
-    uint32_t symbol_table_length; // length in bytes of symbol table 32 bit unsigned integer in little endian
+    uint32_t symbol_table_bsize; // length in bytes of symbol table 32 bit unsigned integer in little endian
 } hafe_header_t;
 
 
 __helper uint32_t hafe_calc_symbol_table_disk_size(const symbol_table_t *st) {
 
     uint32_t bsize = 0;
-    for (unsigned sym = 0; sym < HUFFMAN_CODE_MAX_SYMBOLS; ++sym) {
+    for (unsigned sym = 0; sym < HUFFMAN_CODE_MAX_SYMBOLS; ++sym) { // for each valid huffman code
+
         const huffman_code_t *hc = st->huffman_code[sym];
+        assert(!huffman_code_is_invalid(hc));
         if (huffman_code_is_empty(hc)) continue;
+
+        // | symbol  | bit_length(code) | prefix code |
 
         bsize += sizeof(uint8_t); // symbol
         bsize += sizeof(uint8_t); // length -> space for len(huffman_code) which is <= 255
@@ -87,6 +89,7 @@ __helper uint32_t hafe_calc_symbol_table_disk_size(const symbol_table_t *st) {
 }
 
 
+// see symbol table on disk
 __helper bool write_entry(FILE *file, uint8_t sym, const huffman_code_t *hc) {
 
     uint8_t byte_length = vector_bit_effective_byte_size(hc);
@@ -136,12 +139,12 @@ __helper size_t read_next_entry(symbol_table_t *st, FILE *file) {
     if (!osread(tmp, byte_length, file))
         return 0;
 
-    huffman_code_t *bit_stream = vector_bit_make_from_mem(tmp, bit_length);
-    if (!bit_stream)
-        return 0;
+    huffman_code_t *hc = vector_bit_make_from_mem(tmp, bit_length);
+    if (!hc) return 0;
 
-    vector_bit_mov(st->huffman_code[sym], bit_stream);
-    vector_bit_free(bit_stream);
+    // STORE the readed huffman code into symbol_table_t *st
+    vector_bit_mov(st->huffman_code[sym], hc);
+    vector_bit_free(hc);
 
 
     return bread += byte_length;
@@ -156,7 +159,7 @@ void hafe_write(FILE *file, const symbol_table_t *st, const vector_bit *encoded)
     hafe_header_t h;
     memcpy(h.magic,    "\x4d\x61\x6e\x75",  4);
     memset(h.reserved, '\x1d',             16);
-    h.symbol_table_length = htole32(hafe_calc_symbol_table_disk_size(st));
+    h.symbol_table_bsize = htole32(hafe_calc_symbol_table_disk_size(st));
 
     if (!oswrite(file, h.magic, sizeof h.magic))
         die("error writing the magic number");
@@ -164,7 +167,7 @@ void hafe_write(FILE *file, const symbol_table_t *st, const vector_bit *encoded)
     if (!oswrite(file, h.reserved, sizeof h.reserved))
         die("error writing reserved bytes");
 
-    if (!oswrite(file, &h.symbol_table_length, sizeof h.symbol_table_length))
+    if (!oswrite(file, &h.symbol_table_bsize, sizeof h.symbol_table_bsize))
         die("error writing the symbol table size");
 
     // write symbol table
@@ -175,7 +178,7 @@ void hafe_write(FILE *file, const symbol_table_t *st, const vector_bit *encoded)
             die("write_entry(): error writing the symbol table");
     }
 
-    // write the bitstream size in bits
+    // write the compressed bitstream size in bits
     const uint64_t bitstream_bitsz = htole64(vector_bit_length(encoded));
     if (!oswrite(file, &bitstream_bitsz, sizeof bitstream_bitsz))
         die("error writing the length in bits of bitstream");
@@ -214,13 +217,13 @@ hafe_distil_t hafe_read(FILE *file) {
         die("missing reserved bytes");
 
     // read symbol_table length
-    if (!osread(&h.symbol_table_length, sizeof h.symbol_table_length, file))
+    if (!osread(&h.symbol_table_bsize, sizeof h.symbol_table_bsize, file))
         die("missing symbol table length");
 
-    h.symbol_table_length = le32toh(h.symbol_table_length); // convert to host order
+    h.symbol_table_bsize = le32toh(h.symbol_table_bsize); // convert to host order
 
     // read symbol table
-    symbol_table_t *st = hafe_read_symbol_table(file, h.symbol_table_length);
+    symbol_table_t *st = hafe_read_symbol_table(file, h.symbol_table_bsize);
 
 
     uint64_t bitstream_bitsz;

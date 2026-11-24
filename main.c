@@ -1,3 +1,4 @@
+#include <stddef.h>
 #define _DEFAULT_SOURCE // required to enable htole32() macro
 
 
@@ -15,7 +16,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-vector_bit * encode(const char *s) {
+vector_bit * encode(const char *s, uint64_t len) {
 
     histogram_t *hst = histogram_new();
     histogram_calc(hst, (uint8_t *)s, strlen(s));
@@ -24,13 +25,14 @@ vector_bit * encode(const char *s) {
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
 
     vector_bit *ret = vector_bit_new();
-    vector_bit_resize(ret, strlen(s)*8);
+    vector_bit_resize(ret, len*8);
 
-    for (const uint8_t *ch = (uint8_t *)s; *ch; ++ch) {
-        printf("%c -> ", *ch);
+    for (uint64_t i = 0; i < len; ++i) {
+        const char *ch = s + i;
+        // printf("%c -> ", *ch);
         const vector_bit *tmp = symbol_table_get(symbol_table, *ch);
-        char str_buffer[HUFFMAN_CODE_MAX_LENGTH + 1]; // +1 if for the string terminator '\0'
-        printf("%s\n", vector_bit_to_cstr(tmp, str_buffer, sizeof str_buffer));
+        // char str_buffer[HUFFMAN_CODE_MAX_LENGTH + 1]; // +1 if for the string terminator '\0'
+        // printf("%s\n", vector_bit_to_cstr(tmp, str_buffer, sizeof str_buffer));
         vector_bit_cat(ret, tmp);
     }
 
@@ -106,6 +108,7 @@ int main() {
 #endif
 
 
+#if 0
 int main(int argc, char *argv[]) {
 
     assert(argc > 1);
@@ -129,4 +132,74 @@ int main(int argc, char *argv[]) {
     huffman_tree_free(tree_clone);
     vector_u8_free(decoded);
     hafe_distil_free(&distil);
+}
+#endif
+
+vector_u8 * stream_content(FILE *file) {
+
+    vector_u8 *str = vector_u8_new();
+    uint8_t buf[4096];
+
+    vector_u8_resize(str, sizeof(buf) * 2);
+
+    while (!feof(stdin)) {
+        size_t nitems = fread(buf, sizeof(*buf), VLEN(buf), file);
+        vector_u8_push_back_all(str, buf, nitems * sizeof(*buf));
+    }
+
+
+    return str;
+}
+
+int main(int argc, char *argv[]) {
+
+    enum  {
+        COMPRESS = 1,
+        DECOMPRESS
+    };
+
+    int mode = argc > 1 ? DECOMPRESS : COMPRESS;
+
+    if (mode == COMPRESS) { // compress a binary file
+
+        vector_u8 *str = stream_content(stdin);
+
+        uint8_t *s = vector_u8_data(str);
+        uint64_t len = vector_u8_length(str);
+
+        histogram_t *hst = histogram_new();
+        histogram_calc(hst, s, len);
+
+        huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
+        symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
+
+        histogram_free(hst); hst = 0;
+        huffman_tree_free(tree);
+
+        vector_bit *encoded = vector_bit_new();
+        vector_bit_resize(encoded, vector_u8_length(str)*8);
+
+        for (uint64_t i = 0; i < len; ++i) {
+            const vector_bit *tmp = symbol_table_get(symbol_table, s[i]);
+            vector_bit_cat(encoded, tmp);
+        }
+
+        vector_u8_free(str); len = 0; str = NULL;
+
+        hafe_write(stdout, symbol_table, encoded);
+        symbol_table_free(symbol_table);
+        vector_bit_free(encoded);
+
+        return 0;
+    }
+
+    hafe_distil_t huf = hafe_read(stdin);
+    huffman_tree_t *tree_clone = symbol_table_to_huffman_tree(huf.st);
+    vector_u8 *decoded = decode(tree_clone, huf.encoded);
+
+    fwrite(vector_u8_data(decoded), vector_u8_length(decoded), 1, stdout);
+
+    huffman_tree_free(tree_clone);
+    vector_u8_free(decoded);
+    hafe_distil_free(&huf);
 }
