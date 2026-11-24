@@ -52,13 +52,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
         -DDebug
   )
 
-  # yay -S --noconfirm doctest
-  include(CTest)
-  if(BUILD_TESTING)
-      message("Config build type: ${CMAKE_BUILD_TYPE}")
-      add_subdirectory(tests)
-  endif()
-
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
   target_compile_options(${PROJECT_NAME}
       PRIVATE

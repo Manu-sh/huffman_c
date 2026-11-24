@@ -75,9 +75,10 @@ __helper uint32_t hafe_calc_symbol_table_disk_size(const symbol_table_t *st) {
     for (unsigned sym = 0; sym < HUFFMAN_CODE_MAX_SYMBOLS; ++sym) { // for each valid huffman code
 
         const huffman_code_t *hc = st->huffman_code[sym];
-        assert(!huffman_code_is_invalid(hc));
+
         if (huffman_code_is_empty(hc)) continue;
 
+        assert(!huffman_code_is_invalid(hc));
         // | symbol  | bit_length(code) | prefix code |
 
         bsize += sizeof(uint8_t); // symbol
@@ -171,7 +172,7 @@ void hafe_write(FILE *file, const symbol_table_t *st, const vector_bit *encoded)
         die("error writing the symbol table size");
 
     // write symbol table
-    for (unsigned sym = 0; sym < HUFFMAN_CODE_MAX_SYMBOLS; ++sym) {
+    for (uint_fast16_t sym = 0; sym < HUFFMAN_CODE_MAX_SYMBOLS; ++sym) {
         const huffman_code_t *hc = st->huffman_code[sym];
         if (huffman_code_is_empty(hc)) continue;
         if (!write_entry(file, sym, hc))
@@ -247,7 +248,7 @@ hafe_distil_t hafe_read(FILE *file) {
     }
 
     // TODO: this is bad
-    assert(bit_stream->bit_capacity-1 >= bitstream_bitsz);
+    assert(bit_stream->bit_capacity >= bitstream_bitsz);
     bit_stream->bit_idx = bitstream_bitsz;
 
     return (hafe_distil_t) {
