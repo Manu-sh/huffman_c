@@ -67,7 +67,7 @@ static void symbol_table_free(symbol_table_t *self) {
     free(self);
 }
 
-static FORCED(inline) huffman_code_t * symbol_table_get(const symbol_table_t *self, uint8_t symbol) {
+static FORCED(inline) huffman_code_t * symbol_table_get(const symbol_table_t *restrict self, uint8_t symbol) {
     return self->huffman_code[symbol];
 }
 
