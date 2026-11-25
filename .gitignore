@@ -3,3 +3,5 @@ build/
 .cache/
 tests/test_c
 tests/test_cpp
+tests/huffman_c_test
+tests/build

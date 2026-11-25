@@ -1,5 +1,5 @@
 #pragma once
-#include "vector_bit/vector_bit.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>

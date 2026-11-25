@@ -52,6 +52,23 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
         -DDEBUG
   )
 
+  # yay -S --noconfirm doctest
+  include(CTest)
+  if(BUILD_TESTING)
+      message("Config build type: ${CMAKE_BUILD_TYPE}")
+      #add_subdirectory(tests)
+
+      set(TEST_BIN test_c)
+      add_executable(${TEST_BIN} tests/test.c)
+      target_include_directories(${TEST_BIN} PUBLIC ${INC_PATH})
+      target_include_directories(${TEST_BIN} PRIVATE "${data_structures_SOURCE_DIR}/include")
+
+      add_test(
+              NAME ${TEST_BIN}
+              COMMAND ${EXECUTABLE_OUTPUT_PATH}/${TEST_BIN} --exit=true --force-colors=true -s
+      )
+  endif()
+
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
   target_compile_options(${PROJECT_NAME}
       PRIVATE
