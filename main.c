@@ -60,7 +60,7 @@ int main(int argc, char *argv[]) {
 
     hafe_distil_t huf = hafe_read(stdin);
     huffman_tree_t *tree_clone = symbol_table_to_huffman_tree(huf.st);
-    vector_u8 *decoded = decode(tree_clone, huf.encoded);
+    vector_u8 *decoded = mem_decode(tree_clone, huf.encoded);
 
     fwrite(vector_u8_data(decoded), vector_u8_length(decoded), 1, stdout);
 
