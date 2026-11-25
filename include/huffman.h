@@ -29,6 +29,8 @@ vector_bit * mem_encode(const char *s, uint64_t len, const symbol_table_t *st) {
     return ret;
 }
 
+// huffman_tree *tree = do_we_have_original_tree_from_encoding ? original_tree : symbol_table_to_huffman_tree(symbol_table);
+// mem_decode(encoded, tree);
 vector_u8 * mem_decode(const vector_bit *encoded, const huffman_tree_t *tree) {
 
     const uint64_t len = vector_bit_length(encoded);
