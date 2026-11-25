@@ -41,14 +41,15 @@ if(ENABLE_ASAN)
 endif()
 
 
-
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+
+  target_compile_definitions(${PROJECT_NAME} PRIVATE -DDEBUG)
   target_compile_options(${PROJECT_NAME}
       PRIVATE
         -Wall -Wextra -Wno-unused-function -pedantic -pipe
         -ftrapv -fstack-protector-all -fstack-protector-strong
         -fno-strict-aliasing -fno-omit-frame-pointer
-        -O0 -DDEBUG -g3
+        -O0 -g3
   )
 
   if(BUILD_TESTING)
@@ -57,11 +58,13 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   endif()
 
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
+
+  target_compile_definitions(${PROJECT_NAME} PRIVATE -DNDEBUG)
   target_compile_options(${PROJECT_NAME}
       PRIVATE
           -std=c11 -pedantic -Wall -Wextra -Wno-unused-function -pipe
           -Ofast -ffast-math -funroll-loops -march=native -mtune=native
           -funswitch-loops -ftree-vectorize -fivopts -fmodulo-sched -flto
-          -fno-builtin-memcpy -DNDEBUG
+          -fno-builtin-memcpy
   )
 endif()
