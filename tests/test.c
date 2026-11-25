@@ -1,7 +1,7 @@
-#include "histogram.h"
-#include "huffman_tree/huffman_tree.h"
-#include "symbol_table/symbol_table.h"
-#include "vector_u8.h"
+#include <histogram.h>
+#include <huffman_tree/huffman_tree.h>
+#include <symbol_table/symbol_table.h>
+#include <vector_u8.h>
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
