@@ -49,7 +49,7 @@ static void test_huffman_string() {
         }
 
         // TODO: here
-        vector_u8 *decoded = mem_decode(tree, encoded);
+        vector_u8 *decoded = mem_decode(encoded, tree);
 
         REQUIRE(vector_u8_length(decoded) == slen);
         REQUIRE(memcmp(vector_u8_data(decoded), "hello world", strlen("hello world")) == 0);
