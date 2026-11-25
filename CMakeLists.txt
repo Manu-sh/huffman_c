@@ -49,7 +49,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
         -fno-strict-aliasing
         -g3 -fno-omit-frame-pointer
         -O0
-        -DDebug
+        -DDEBUG
   )
 
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
@@ -58,7 +58,7 @@ elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
           -std=c11
           -pedantic -Wall -Wextra -Wno-unused-function -pipe
           -fno-builtin-memcpy
-          -DNDebug
+          -DNDEBUG
           -Ofast -ffast-math -funroll-loops -march=native -mtune=native
           -funswitch-loops -ftree-vectorize -fivopts -fmodulo-sched -flto
   )
