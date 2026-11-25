@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.17)
+
 project(huffman_c C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -46,37 +47,21 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
       PRIVATE
         -Wall -Wextra -Wno-unused-function -pedantic -pipe
         -ftrapv -fstack-protector-all -fstack-protector-strong
-        -fno-strict-aliasing
-        -g3 -fno-omit-frame-pointer
-        -O0
-        -DDEBUG
+        -fno-strict-aliasing -fno-omit-frame-pointer
+        -O0 -DDEBUG -g3
   )
 
-  # yay -S --noconfirm doctest
-  include(CTest)
   if(BUILD_TESTING)
       message("Config build type: ${CMAKE_BUILD_TYPE}")
-      #add_subdirectory(tests)
-
-      set(TEST_BIN test_c)
-      add_executable(${TEST_BIN} tests/test.c)
-      target_include_directories(${TEST_BIN} PUBLIC ${INC_PATH})
-      target_include_directories(${TEST_BIN} PRIVATE "${data_structures_SOURCE_DIR}/include")
-
-      add_test(
-              NAME ${TEST_BIN}
-              COMMAND ${EXECUTABLE_OUTPUT_PATH}/${TEST_BIN} --exit=true --force-colors=true -s
-      )
+      add_subdirectory(tests)
   endif()
 
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
   target_compile_options(${PROJECT_NAME}
       PRIVATE
-          -std=c11
-          -pedantic -Wall -Wextra -Wno-unused-function -pipe
-          -fno-builtin-memcpy
-          -DNDEBUG
+          -std=c11 -pedantic -Wall -Wextra -Wno-unused-function -pipe
           -Ofast -ffast-math -funroll-loops -march=native -mtune=native
           -funswitch-loops -ftree-vectorize -fivopts -fmodulo-sched -flto
+          -fno-builtin-memcpy -DNDEBUG
   )
 endif()
