@@ -1,6 +1,6 @@
-#include <stddef.h>
 #define _DEFAULT_SOURCE // required to enable htole32() macro
 
+#include <stddef.h>
 
 #include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
@@ -58,83 +58,6 @@ vector_u8 * decode(const huffman_tree_t *tree, const vector_bit *encoded) {
     return decoded;
 }
 
-#if 0
-int main() {
-
-    //const char *s = "h";
-    //const char *s = "hh";
-    const char *s = "hello world";
-    vector_bit *encoded = encode(s);
-    char *dst = malloc( vector_bit_length(encoded) + 1 );
-    vector_bit_to_cstr(encoded, dst, vector_bit_length(encoded) + 1);
-
-    printf("huffmancode: %s\n", dst);
-
-    // XX
-    histogram_t *hst = histogram_new();
-    histogram_calc(hst, (uint8_t *)s, strlen(s));
-
-    huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
-    symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
-    huffman_tree_t *tree_clone   = symbol_table_to_huffman_tree(symbol_table);
-
-    vector_u8 *decoded_orig = decode(tree, encoded);
-    vector_u8 *decoded = decode(tree_clone, encoded);
-
-    printf("%.*s\n", vector_u8_length(decoded_orig), vector_u8_data(decoded_orig));
-    printf("%.*s\n", vector_u8_length(decoded), vector_u8_data(decoded));
-
-    FILE *file = fopen("test.hafe", "w+");
-    assert(file);
-    hafe_write(file, symbol_table, encoded);
-    fclose(file);
-
-
-    vector_u8_free(decoded);
-    vector_u8_free(decoded_orig);
-
-    symbol_table_free(symbol_table);
-    assert(tree->root != tree_clone->root);
-
-    huffman_tree_free(tree_clone);
-    huffman_tree_free(tree);
-    histogram_free(hst);
-    // XX
-
-    vector_bit_free(encoded);
-    free(dst);
-    return 0;
-}
-#endif
-
-
-#if 0
-int main(int argc, char *argv[]) {
-
-    assert(argc > 1);
-
-
-    FILE *file = fopen(argv[1], "r");
-    assert(file);
-
-    hafe_distil_t distil = hafe_read(file);
-    fclose(file);
-
-    huffman_tree_t *tree_clone = symbol_table_to_huffman_tree(distil.st);
-    vector_u8 *decoded = decode(tree_clone, distil.encoded);
-
-    assert(vector_bit_length(distil.encoded));
-
-    //printf("%.*s\n", vector_u8_length(decoded), vector_u8_data(decoded));
-
-    fwrite(vector_u8_data(decoded), vector_u8_length(decoded), 1, stdout);
-
-    huffman_tree_free(tree_clone);
-    vector_u8_free(decoded);
-    hafe_distil_free(&distil);
-}
-#endif
-
 vector_u8 * stream_content(FILE *file) {
 
     vector_u8 *str = vector_u8_new();
@@ -146,7 +69,6 @@ vector_u8 * stream_content(FILE *file) {
         size_t nitems = fread(buf, sizeof(*buf), VLEN(buf), file);
         vector_u8_push_back_all(str, buf, nitems * sizeof(*buf));
     }
-
 
     return str;
 }
