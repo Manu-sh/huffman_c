@@ -12,15 +12,15 @@
 #include <stdlib.h>
 
 
-vector_bit * mem_encode(const char *s, uint64_t len, const symbol_table_t *st) {
+vector_bit * mem_encode(const uint8_t *s, uint64_t len, const symbol_table_t *st) {
 
     vector_bit *ret = vector_bit_new();
     vector_bit_resize(ret, len * 8);
 
     for (uint64_t i = 0; i < len; ++i) {
-        const char *ch = s + i;
+        const uint8_t *ch = s + i;
         // printf("%c -> ", *ch);
-        const vector_bit *tmp = symbol_table_get(st, *ch);
+        const vector_bit *const tmp = symbol_table_get(st, *ch);
         // char str_buffer[HUFFMAN_CODE_MAX_LENGTH + 1]; // +1 if for the string terminator '\0'
         // printf("%s\n", vector_bit_to_cstr(tmp, str_buffer, sizeof str_buffer));
         vector_bit_cat(ret, tmp);
@@ -47,7 +47,7 @@ vector_u8 * mem_decode(const vector_bit *encoded, const huffman_tree_t *tree) {
 }
 
 
-vector_bit * encode(const char *s, uint64_t len) {
+vector_bit * encode(const uint8_t *s, uint64_t len) {
 
     histogram_t *hst = histogram_new();
     histogram_calc(hst, (uint8_t *)s, len);

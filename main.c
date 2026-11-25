@@ -27,34 +27,28 @@ int main(int argc, char *argv[]) {
 
     if (mode == COMPRESS) { // compress a binary file
 
-        vector_u8 *str = stream_content(stdin);
-
-        uint8_t *s = vector_u8_data(str);
-        uint64_t len = vector_u8_length(str);
+        vector_u8 *data = stream_content(stdin);
 
         histogram_t *hst = histogram_new();
-        histogram_calc(hst, s, len);
+        histogram_calc(hst, vector_u8_data(data), vector_u8_length(data));
 
         huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
         symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
 
-        histogram_free(hst); hst = 0;
+        histogram_free(hst);
         huffman_tree_free(tree);
 
-        vector_bit *encoded = vector_bit_new();
-        vector_bit_resize(encoded, vector_u8_length(str)*8);
+        vector_bit *encoded = mem_encode(
+            vector_u8_data(data),
+            vector_u8_length(data),
+            symbol_table
+        );
 
-        for (uint64_t i = 0; i < len; ++i) {
-            const vector_bit *tmp = symbol_table_get(symbol_table, s[i]);
-            vector_bit_cat(encoded, tmp);
-        }
-
-        vector_u8_free(str); len = 0; str = NULL;
+        vector_u8_free(data);
 
         hafe_write(stdout, symbol_table, encoded);
         symbol_table_free(symbol_table);
         vector_bit_free(encoded);
-
         return 0;
     }
 
