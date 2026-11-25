@@ -238,7 +238,9 @@ hafe_distil_t hafe_read(FILE *file) {
 
     // finally read the bitstream
     vector_bit *bit_stream = vector_bit_new();
-    vector_bit_resize(bit_stream, bitstream_bitsz + 1); // +1 because we move bit_idx manually and its required that v[bit_idx] point to the next empty bit
+
+    //vector_bit_resize(bit_stream, bitstream_bitsz + 1); // +1 because we move bit_idx manually and its required that v[bit_idx] point to the next empty bit
+    vector_bit_expand_of(bit_stream, bitstream_bitsz);
 
     // read the bitstream
     if (!osread(vector_bit_data(bit_stream), bytes_required(bitstream_bitsz), file)) {
