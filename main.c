@@ -1,7 +1,5 @@
 #define _DEFAULT_SOURCE // required to enable htole32() macro
 
-#include <stddef.h>
-
 #include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
 #include <symbol_table/symbol_table.h>
@@ -11,10 +9,7 @@
 #include <hafe/hafe.h>
 #include <huffman.h>
 
-#include <assert.h>
-#include <stdint.h>
 #include <stdio.h>
-#include <string.h>
 
 int main(int argc, char *argv[]) {
 
