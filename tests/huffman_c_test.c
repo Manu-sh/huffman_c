@@ -37,7 +37,7 @@ static void test_huffman_string_hello_world() {
 
         histogram_t *hst = histogram_new();
         histogram_calc(hst, (uint8_t *)s, slen);
-        huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
+        huffman_tree_t *tree = huffman_tree_from_histogram(hst);
         symbol_table_t *st   = symbol_table_from_huffman_tree(tree);
 
         vector_bit *encoded = mem_encode((uint8_t *)s, slen, st);
@@ -70,7 +70,7 @@ static void try_decode(const char *s) {
 
     histogram_t *hst = histogram_new();
     histogram_calc(hst, (uint8_t *)s, slen);
-    huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
+    huffman_tree_t *tree = huffman_tree_from_histogram(hst);
     symbol_table_t *st   = symbol_table_from_huffman_tree(tree);
 
     vector_bit *encoded = mem_encode((uint8_t *)s, slen, st);

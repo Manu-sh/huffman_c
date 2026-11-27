@@ -52,7 +52,7 @@ vector_bit * encode(const uint8_t *s, uint64_t len) {
     histogram_t *hst = histogram_new();
     histogram_calc(hst, (uint8_t *)s, len);
 
-    huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
+    huffman_tree_t *tree = huffman_tree_from_histogram(hst);
     symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
     huffman_tree_free(tree);
 

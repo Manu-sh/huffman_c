@@ -32,7 +32,7 @@ int main(int argc, char *argv[]) {
         histogram_t *hst = histogram_new();
         histogram_calc(hst, vector_u8_data(data), vector_u8_length(data));
 
-        huffman_tree_t *tree = huffman_tree_make_from_histogram(hst);
+        huffman_tree_t *tree = huffman_tree_from_histogram(hst);
         symbol_table_t *symbol_table = symbol_table_from_huffman_tree(tree);
 
         histogram_free(hst);
@@ -52,7 +52,7 @@ int main(int argc, char *argv[]) {
         return 0;
     }
 
-    hafe_distil_t huf = hafe_read(stdin);
+    hafe_pair_t huf = hafe_read(stdin);
     huffman_tree_t *tree_clone = symbol_table_to_huffman_tree(huf.st);
     vector_u8 *decoded = mem_decode(huf.encoded, tree_clone);
 
@@ -60,5 +60,5 @@ int main(int argc, char *argv[]) {
 
     huffman_tree_free(tree_clone);
     vector_u8_free(decoded);
-    hafe_distil_free(&huf);
+    hafe_pair_free(&huf);
 }

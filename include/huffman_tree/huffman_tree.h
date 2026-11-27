@@ -107,7 +107,7 @@ static FORCED(inline) void huffman_tree_free(huffman_tree_t *self) {
 }
 
 
-static huffman_tree_t * huffman_tree_make_from_histogram(const histogram_t *histogram) {
+static huffman_tree_t * huffman_tree_from_histogram(const histogram_t *histogram) {
 
     huffman_tree_t *self = huffman_tree_new(NULL);
     if (!self) return NULL;

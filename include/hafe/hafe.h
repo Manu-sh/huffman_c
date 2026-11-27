@@ -56,9 +56,9 @@
 typedef struct {
     symbol_table_t *st;
     vector_bit *encoded;
-} hafe_distil_t;
+} hafe_pair_t;
 
-void hafe_distil_free(hafe_distil_t *self) {
+void hafe_pair_free(hafe_pair_t *self) {
     symbol_table_free(self->st);
     vector_bit_free(self->encoded);
 }
@@ -207,7 +207,7 @@ static symbol_table_t * hafe_read_symbol_table(FILE *file, uint32_t symbol_table
 }
 
 
-hafe_distil_t hafe_read(FILE *file) {
+hafe_pair_t hafe_read(FILE *file) {
 
     hafe_header_t h;
 
@@ -255,7 +255,7 @@ hafe_distil_t hafe_read(FILE *file) {
     assert(bit_stream->bit_capacity > bitstream_bitsz);
     bit_stream->bit_idx = bitstream_bitsz;
 
-    return (hafe_distil_t) {
+    return (hafe_pair_t) {
         .st = st,
         .encoded = bit_stream,
     };
