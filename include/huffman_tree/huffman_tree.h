@@ -37,7 +37,7 @@ static FORCED(inline) uint64_t decode_next_symbol(const huffman_tree_t *self,
     if (from_index >= blen || !cur_node)
         return 0;
 
-    for (bit_idx = from_index; bit_idx < blen; ++bit_idx) {
+    for (bit_idx = from_index; LIKELY(bit_idx < blen); ++bit_idx) {
 
         if (huffman_node_is_leaf(cur_node)) { // symbol decoded
             *symbol = cur_node->symbol;

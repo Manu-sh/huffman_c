@@ -1,3 +1,5 @@
+#define  _DEFAULT_SOURCE
+
 #include <histogram.h>
 #include <huffman_tree/huffman_tree.h>
 #include <stdint.h>

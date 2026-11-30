@@ -24,7 +24,7 @@ FetchContent_Declare(
   data_structures
   GIT_REPOSITORY https://github.com/Manu-sh/data_structures.git
   SOURCE_SUBDIR  "no-cmake-here"
-  GIT_TAG        origin/master
+  GIT_TAG        origin/dev
 )
 FetchContent_MakeAvailable(data_structures)
 target_include_directories(${PROJECT_NAME} PRIVATE "${data_structures_SOURCE_DIR}/include")
@@ -53,10 +53,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
         -O0 -g3
   )
 
-  if(BUILD_TESTING)
-      message("Config build type: ${CMAKE_BUILD_TYPE}")
-      add_subdirectory(tests)
-  endif()
+  message("Config build type: ${CMAKE_BUILD_TYPE}")
+  add_subdirectory(tests)
 
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
 
