@@ -1,4 +1,4 @@
 # Huffman C
 read this: [https://github.com/Manu-sh/huffman](https://github.com/Manu-sh/huffman)
 
-###### Copyright © 2025, [Manu-sh](https://github.com/Manu-sh), s3gmentationfault@gmail.com. Released under the [MIT license](LICENSE).
+###### Copyright © 2026, [Manu-sh](https://github.com/Manu-sh), s3gmentationfault@gmail.com. Released under the [MIT license](LICENSE).
