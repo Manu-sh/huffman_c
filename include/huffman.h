@@ -38,7 +38,7 @@ vector_u8 * mem_decode(const vector_bit *encoded, const huffman_tree_t *tree) {
 
     uint8_t symbol;
     for (uint64_t steps = 0; steps < len;) {
-        steps += decode_next_symbol(tree, encoded,  steps, &symbol);
+        steps += decode_next_symbol(tree, encoded,  steps, &symbol); // TODO(?) the retval could be zero and could lead an infinite loop
         // printf("tree -> decoded sym: %c, steps: %zu\n", symbol, steps);
         vector_u8_push_back(decoded, symbol);
     }
