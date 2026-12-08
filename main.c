@@ -10,6 +10,7 @@
 #include <huffman.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 
 int main(int argc, char *argv[]) {
 
@@ -44,7 +45,7 @@ int main(int argc, char *argv[]) {
         hafe_write(stdout, symbol_table, encoded);
         symbol_table_free(symbol_table);
         vector_bit_free(encoded);
-        return 0;
+        return EXIT_SUCCESS;
     }
 
     hafe_pair_t huf = hafe_read(stdin);

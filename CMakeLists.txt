@@ -31,6 +31,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE "${data_structures_SOURCE_DIR
 
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${INC_PATH})
+target_compile_definitions(${PROJECT_NAME} PUBLIC -D_DEFAULT_SOURCE) # required to enable htole32() macro
 
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 if(ENABLE_ASAN)
